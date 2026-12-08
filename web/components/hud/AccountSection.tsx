@@ -35,13 +35,18 @@ export function AccountSection() {
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="label">Sesión iniciada</div>
-            <div className="truncate text-[13px] text-ink">{session.user.name || session.user.email}</div>
+            <div className="truncate text-[13px] text-ink">
+              {session.user.name || session.user.email}
+            </div>
           </div>
           <div className="flex shrink-0 gap-2">
             <Link href="/operador" className={buttonVariants({ size: "sm" })}>
               Ir al panel
             </Link>
-            <Link href="/auth/sign-out" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            <Link
+              href="/auth/sign-out"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
               Salir
             </Link>
           </div>
@@ -50,7 +55,9 @@ export function AccountSection() {
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="panel-title">Iniciá sesión</div>
-            <div className="text-[11.5px] text-dim">Vinculá tu wallet y registrá tus contratos.</div>
+            <div className="text-[11.5px] text-dim">
+              Vinculá tu wallet y registrá tus contratos.
+            </div>
           </div>
           <div className="flex shrink-0 gap-2">
             <Link href="/login" className={buttonVariants({ size: "sm" })}>

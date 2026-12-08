@@ -31,38 +31,26 @@ export function AccountInfo({
     <Card>
       <CardHeader>
         <CardTitle>Cuenta</CardTitle>
-        <CardDescription>
-          Estado general de la base y accesos rápidos.
-        </CardDescription>
+        <CardDescription>Estado general de la base y accesos rápidos.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-sm">
           <span className="font-medium">{walletCount}</span>{" "}
-          {walletCount === 1
-            ? "wallet vinculada en total"
-            : "wallets vinculadas en total"}
-          .
+          {walletCount === 1 ? "wallet vinculada en total" : "wallets vinculadas en total"}.
         </p>
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">Contratos registrados</p>
           {contracts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Ningún contrato registrado.
-            </p>
+            <p className="text-sm text-muted-foreground">Ningún contrato registrado.</p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
               {contracts.map((c) => (
-                <li
-                  key={c.id}
-                  className="flex items-center justify-between gap-3 py-2"
-                >
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <Badge variant="outline">{c.kind}</Badge>
                     <span className="truncate text-sm">{c.name}</span>
                     {c.notes && (
-                      <span className="truncate text-xs text-muted-foreground">
-                        {c.notes}
-                      </span>
+                      <span className="truncate text-xs text-muted-foreground">{c.notes}</span>
                     )}
                   </div>
                   <a
@@ -81,11 +69,7 @@ export function AccountInfo({
       </CardContent>
       <CardFooter className="gap-4 text-sm">
         {QUICK_LINKS.map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="underline-offset-4 hover:underline"
-          >
+          <Link key={l.href} href={l.href} className="underline-offset-4 hover:underline">
             {l.label}
           </Link>
         ))}

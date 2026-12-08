@@ -1,55 +1,50 @@
-"use client"
+"use client";
 
 import {
   getAuthErrorCode,
   getAuthLinkURL,
   authMutationKeys,
   validateEmailAddress,
-  validateStringLength
-} from "@better-auth-ui/core"
+  validateStringLength,
+} from "@better-auth-ui/core";
 
 import {
   isPasskeyAutoFillEnabled,
-  withPasskeyAutoFill
-} from "@better-auth-ui/core/plugins/passkey"
-import {
-  AuthPrompts,
-  useAuth,
-  useFetchOptions,
-  useSignInEmail
-} from "@better-auth-ui/react"
-import { useIsMutating } from "@tanstack/react-query"
-import { Eye, EyeOff } from "lucide-react"
-import { useState } from "react"
+  withPasskeyAutoFill,
+} from "@better-auth-ui/core/plugins/passkey";
+import { AuthPrompts, useAuth, useFetchOptions, useSignInEmail } from "@better-auth-ui/react";
+import { useIsMutating } from "@tanstack/react-query";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/cuenta-ui/card"
-import { Checkbox } from "@/components/cuenta-ui/checkbox"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/cuenta-ui/card";
+import { Checkbox } from "@/components/cuenta-ui/checkbox";
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldSeparator
-} from "@/components/cuenta-ui/field"
-import { Input } from "@/components/cuenta-ui/input"
+  FieldSeparator,
+} from "@/components/cuenta-ui/field";
+import { Input } from "@/components/cuenta-ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupInput
-} from "@/components/cuenta-ui/input-group"
-import { useSignInContinuation } from "@/lib/auth/use-sign-in-continuation"
-import { cn } from "cn"
-import { isAuthFormFieldInvalid, useAuthForm } from "./auth-form"
-import { LastUsedBadge } from "./last-login-method/last-used-badge"
-import { ProviderButtons, type SocialLayout } from "./provider-buttons"
-import { ReauthenticationNotice } from "./reauthentication"
+  InputGroupInput,
+} from "@/components/cuenta-ui/input-group";
+import { useSignInContinuation } from "@/lib/auth/use-sign-in-continuation";
+import { cn } from "cn";
+import { isAuthFormFieldInvalid, useAuthForm } from "./auth-form";
+import { LastUsedBadge } from "./last-login-method/last-used-badge";
+import { ProviderButtons, type SocialLayout } from "./provider-buttons";
+import { ReauthenticationNotice } from "./reauthentication";
 
 export type SignInProps = {
-  className?: string
-  socialLayout?: SocialLayout
-  socialPosition?: "top" | "bottom"
-}
+  className?: string;
+  socialLayout?: SocialLayout;
+  socialPosition?: "top" | "bottom";
+};
 
 /**
  * Render the sign-in form UI with email/password, magic link, and social provider options.
@@ -59,11 +54,7 @@ export type SignInProps = {
  * @param socialPosition - Position of social provider buttons; `"top"` or `"bottom"`. Defaults to `"bottom"`.
  * @returns The rendered sign-in UI as a JSX element
  */
-export function SignIn({
-  className,
-  socialLayout,
-  socialPosition = "bottom"
-}: SignInProps) {
+export function SignIn({ className, socialLayout, socialPosition = "bottom" }: SignInProps) {
   const {
     authClient,
     basePaths,
@@ -74,72 +65,61 @@ export function SignIn({
     redirectTo,
     viewPaths,
     navigate,
-    Link
-  } = useAuth()
+    Link,
+  } = useAuth();
 
-  const { fetchOptions, resetFetchOptions } = useFetchOptions()
-  const continueSignIn = useSignInContinuation()
+  const { fetchOptions, resetFetchOptions } = useFetchOptions();
+  const continueSignIn = useSignInContinuation();
 
-  const { mutateAsync: signInEmail, isPending: signInEmailPending } =
-    useSignInEmail(authClient, {
-      meta: { errorPresentation: "inline" },
-      onError: () => resetFetchOptions(),
-      onSuccess: (data) => continueSignIn(data)
-    })
+  const { mutateAsync: signInEmail, isPending: signInEmailPending } = useSignInEmail(authClient, {
+    meta: { errorPresentation: "inline" },
+    onError: () => resetFetchOptions(),
+    onSuccess: (data) => continueSignIn(data),
+  });
 
   const signInMutating = useIsMutating({
-    mutationKey: authMutationKeys.signIn.all
-  })
+    mutationKey: authMutationKeys.signIn.all,
+  });
   const signUpMutating = useIsMutating({
-    mutationKey: authMutationKeys.signUp.all
-  })
-  const isPending = signInMutating + signUpMutating > 0
+    mutationKey: authMutationKeys.signUp.all,
+  });
+  const isPending = signInMutating + signUpMutating > 0;
 
-  const Captcha = plugins.find(
-    (plugin) => plugin.captchaComponent
-  )?.captchaComponent
+  const Captcha = plugins.find((plugin) => plugin.captchaComponent)?.captchaComponent;
 
-  const passkeyAutoFill = isPasskeyAutoFillEnabled(plugins)
+  const passkeyAutoFill = isPasskeyAutoFillEnabled(plugins);
 
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const form = useAuthForm({
     defaultValues: { email: "", password: "", rememberMe: false },
     onSubmit: async ({ value }) => {
-      const email = value.email.trim()
+      const email = value.email.trim();
       try {
         await signInEmail({
           email,
           password: value.password,
-          ...(emailAndPassword?.rememberMe
-            ? { rememberMe: value.rememberMe }
-            : {}),
-          fetchOptions
-        })
+          ...(emailAndPassword?.rememberMe ? { rememberMe: value.rememberMe } : {}),
+          fetchOptions,
+        });
       } catch (error) {
-        if (getAuthErrorCode(error) !== "EMAIL_NOT_VERIFIED") throw error
+        if (getAuthErrorCode(error) !== "EMAIL_NOT_VERIFIED") throw error;
 
-        sessionStorage.setItem("better-auth-ui.verify-email", email)
+        sessionStorage.setItem("better-auth-ui.verify-email", email);
         navigate({
-          to: getAuthLinkURL(
-            `${basePaths.auth}/${viewPaths.auth.verifyEmail}`,
-            redirectTo
-          )
-        })
+          to: getAuthLinkURL(`${basePaths.auth}/${viewPaths.auth.verifyEmail}`, redirectTo),
+        });
       }
-    }
-  })
+    },
+  });
 
-  const showSeparator =
-    emailAndPassword?.enabled && socialProviders && socialProviders.length > 0
+  const showSeparator = emailAndPassword?.enabled && socialProviders && socialProviders.length > 0;
 
   return (
     <Card className={cn("w-full max-w-sm", className)}>
       <AuthPrompts view="signIn" />
       <ReauthenticationNotice />
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">
-          {localization.auth.signIn}
-        </CardTitle>
+        <CardTitle className="text-xl font-semibold">{localization.auth.signIn}</CardTitle>
       </CardHeader>
 
       <CardContent>
@@ -160,9 +140,7 @@ export function SignIn({
 
           {emailAndPassword?.enabled && (
             <form.AppForm>
-              <form.AuthFormRoot
-                serverErrorMessage={localization.errors.generic}
-              >
+              <form.AuthFormRoot serverErrorMessage={localization.errors.generic}>
                 <FieldGroup>
                   <form.AppField
                     name="email"
@@ -170,39 +148,32 @@ export function SignIn({
                       onChange: ({ value }) =>
                         validateEmailAddress(value, {
                           invalidMessage: localization.auth.invalidEmail,
-                          requiredMessage: localization.auth.fieldRequired
-                        })
+                          requiredMessage: localization.auth.fieldRequired,
+                        }),
                     }}
                   >
                     {(field) => {
-                      const isInvalid = isAuthFormFieldInvalid(field.state.meta)
+                      const isInvalid = isAuthFormFieldInvalid(field.state.meta);
                       return (
                         <Field data-invalid={isInvalid}>
-                          <FieldLabel htmlFor="email">
-                            {localization.auth.email}
-                          </FieldLabel>
+                          <FieldLabel htmlFor="email">{localization.auth.email}</FieldLabel>
 
                           <Input
                             id="email"
                             name={field.name}
                             type="email"
-                            autoComplete={withPasskeyAutoFill(
-                              "email",
-                              passkeyAutoFill
-                            )}
+                            autoComplete={withPasskeyAutoFill("email", passkeyAutoFill)}
                             placeholder={localization.auth.emailPlaceholder}
                             required
                             disabled={isPending}
                             value={field.state.value}
                             onBlur={field.handleBlur}
-                            onChange={(event) =>
-                              field.handleChange(event.target.value)
-                            }
+                            onChange={(event) => field.handleChange(event.target.value)}
                             aria-invalid={isInvalid}
                           />
                           <field.AuthFormFieldError />
                         </Field>
-                      )
+                      );
                     }}
                   </form.AppField>
 
@@ -214,24 +185,22 @@ export function SignIn({
                           maxLength: emailAndPassword?.maxPasswordLength,
                           maxLengthMessage: localization.auth.tooLong.replace(
                             "{{max}}",
-                            String(emailAndPassword?.maxPasswordLength)
+                            String(emailAndPassword?.maxPasswordLength),
                           ),
                           minLength: emailAndPassword?.minPasswordLength,
                           minLengthMessage: localization.auth.tooShort.replace(
                             "{{min}}",
-                            String(emailAndPassword?.minPasswordLength)
+                            String(emailAndPassword?.minPasswordLength),
                           ),
-                          requiredMessage: localization.auth.fieldRequired
-                        })
+                          requiredMessage: localization.auth.fieldRequired,
+                        }),
                     }}
                   >
                     {(field) => {
-                      const isInvalid = isAuthFormFieldInvalid(field.state.meta)
+                      const isInvalid = isAuthFormFieldInvalid(field.state.meta);
                       return (
                         <Field data-invalid={isInvalid}>
-                          <FieldLabel htmlFor="password">
-                            {localization.auth.password}
-                          </FieldLabel>
+                          <FieldLabel htmlFor="password">{localization.auth.password}</FieldLabel>
 
                           <InputGroup>
                             <InputGroupInput
@@ -240,16 +209,12 @@ export function SignIn({
                               type={isPasswordVisible ? "text" : "password"}
                               autoComplete={withPasskeyAutoFill(
                                 "current-password",
-                                passkeyAutoFill
+                                passkeyAutoFill,
                               )}
                               value={field.state.value}
                               onBlur={field.handleBlur}
-                              onChange={(event) =>
-                                field.handleChange(event.target.value)
-                              }
-                              placeholder={
-                                localization.auth.passwordPlaceholder
-                              }
+                              onChange={(event) => field.handleChange(event.target.value)}
+                              placeholder={localization.auth.passwordPlaceholder}
                               required
                               minLength={emailAndPassword?.minPasswordLength}
                               maxLength={emailAndPassword?.maxPasswordLength}
@@ -271,7 +236,7 @@ export function SignIn({
                                     : localization.auth.showPassword
                                 }
                                 onClick={() => {
-                                  setIsPasswordVisible((visible) => !visible)
+                                  setIsPasswordVisible((visible) => !visible);
                                 }}
                               >
                                 {isPasswordVisible ? <EyeOff /> : <Eye />}
@@ -281,7 +246,7 @@ export function SignIn({
 
                           <field.AuthFormFieldError />
                         </Field>
-                      )
+                      );
                     }}
                   </form.AppField>
 
@@ -295,9 +260,7 @@ export function SignIn({
                               name={field.name}
                               checked={field.state.value}
                               disabled={isPending}
-                              onCheckedChange={(checked) =>
-                                field.handleChange(checked === true)
-                              }
+                              onCheckedChange={(checked) => field.handleChange(checked === true)}
                             />
 
                             <FieldLabel
@@ -312,9 +275,7 @@ export function SignIn({
                     </form.AppField>
                   )}
 
-                  {Captcha && (
-                    <div className="flex justify-center">{Captcha}</div>
-                  )}
+                  {Captcha && <div className="flex justify-center">{Captcha}</div>}
 
                   <form.AuthFormServerError />
 
@@ -331,11 +292,8 @@ export function SignIn({
 
                     {plugins.flatMap((plugin) =>
                       (plugin.authButtons ?? []).map((AuthButton, index) => (
-                        <AuthButton
-                          key={`${plugin.id}-${index.toString()}`}
-                          view="signIn"
-                        />
-                      ))
+                        <AuthButton key={`${plugin.id}-${index.toString()}`} view="signIn" />
+                      )),
                     )}
                   </div>
                 </FieldGroup>
@@ -382,5 +340,5 @@ export function SignIn({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -24,16 +24,20 @@ export const localization: DeepPartial<Localization> = {
     callbackCancelledTitle: "Autenticación cancelada",
     callbackCancelledDescription: "No se hicieron cambios. Podés intentar de nuevo cuando quieras.",
     callbackFailedTitle: "No pudimos completar la autenticación",
-    callbackFailedDescription: "No se pudo verificar la respuesta. Volvé a ingresar e intentá de nuevo.",
+    callbackFailedDescription:
+      "No se pudo verificar la respuesta. Volvé a ingresar e intentá de nuevo.",
     callbackContinue: "Continuar",
     callbackEmailVerifiedTitle: "Email verificado",
     callbackEmailVerifiedDescription: "Tu email quedó verificado. Ya podés ir a tu cuenta.",
     callbackEmailNotVerifiedTitle: "Verificá tu email primero",
-    callbackEmailNotVerifiedDescription: "Revisá tu correo: hay un link de verificación antes de ingresar.",
+    callbackEmailNotVerifiedDescription:
+      "Revisá tu correo: hay un link de verificación antes de ingresar.",
     callbackExpiredLinkTitle: "Este link venció",
-    callbackExpiredLinkDescription: "Pedí un link nuevo y usá el mensaje más reciente de tu correo.",
+    callbackExpiredLinkDescription:
+      "Pedí un link nuevo y usá el mensaje más reciente de tu correo.",
     callbackGenericErrorTitle: "Algo salió mal",
-    callbackGenericErrorDescription: "No pudimos terminar la solicitud. Volvé a ingresar e intentá de nuevo.",
+    callbackGenericErrorDescription:
+      "No pudimos terminar la solicitud. Volvé a ingresar e intentá de nuevo.",
     callbackGenericSuccessTitle: "Listo",
     callbackGenericSuccessDescription: "Autenticación completada.",
     callbackMissingEmailTitle: "Email no disponible",
@@ -43,7 +47,8 @@ export const localization: DeepPartial<Localization> = {
     callbackSignupCompleteTitle: "Cuenta creada",
     callbackSignupCompleteDescription: "Tu cuenta está lista. Podés continuar.",
     callbackSignupDisabledTitle: "No se puede crear la cuenta",
-    callbackSignupDisabledDescription: "No se pueden crear cuentas con este método. Probá ingresar.",
+    callbackSignupDisabledDescription:
+      "No se pueden crear cuentas con este método. Probá ingresar.",
     callbackViewAccountSettings: "Configuración de la cuenta",
     account: "Cuenta",
     alreadyHaveAnAccount: "¿Ya tenés cuenta?",
@@ -115,7 +120,8 @@ export const localization: DeepPartial<Localization> = {
     deleteAvatar: "Eliminar avatar",
     link: "Vincular",
     linkedAccounts: "Cuentas vinculadas",
-    lastAccountUnlinkingDisabled: "Vinculá otro método de ingreso antes de desvincular esta cuenta.",
+    lastAccountUnlinkingDisabled:
+      "Vinculá otro método de ingreso antes de desvincular esta cuenta.",
     linkProvider: "Vinculá tu cuenta de {{provider}}",
     cancel: "Cancelar",
     copyToClipboard: "Copiar",

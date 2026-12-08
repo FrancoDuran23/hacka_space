@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { getViewURL, validateEmailAddress } from "@better-auth-ui/core"
-import { useAuth, useChangeEmail, useSession } from "@better-auth-ui/react"
-import { useEffect } from "react"
-import { toast } from "sonner"
+import { getViewURL, validateEmailAddress } from "@better-auth-ui/core";
+import { useAuth, useChangeEmail, useSession } from "@better-auth-ui/react";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
-import { Card, CardContent, CardFooter } from "@/components/cuenta-ui/card"
-import { Field, FieldLabel } from "@/components/cuenta-ui/field"
-import { Input } from "@/components/cuenta-ui/input"
-import { Skeleton } from "@/components/cuenta-ui/skeleton"
-import { cn } from "cn"
-import { isAuthFormFieldInvalid, useAuthForm } from "../../auth-form"
+import { Card, CardContent, CardFooter } from "@/components/cuenta-ui/card";
+import { Field, FieldLabel } from "@/components/cuenta-ui/field";
+import { Input } from "@/components/cuenta-ui/input";
+import { Skeleton } from "@/components/cuenta-ui/skeleton";
+import { cn } from "cn";
+import { isAuthFormFieldInvalid, useAuthForm } from "../../auth-form";
 
 export type ChangeEmailProps = {
-  className?: string
-}
+  className?: string;
+};
 
 /**
  * Render a card containing a form to view and update the authenticated user's email.
@@ -26,35 +26,29 @@ export type ChangeEmailProps = {
  * @returns A JSX element rendering the change-email card and form
  */
 export function ChangeEmail({ className }: ChangeEmailProps) {
-  const { authClient, basePaths, baseURL, localization, viewPaths } = useAuth()
-  const { data: session } = useSession(authClient)
+  const { authClient, basePaths, baseURL, localization, viewPaths } = useAuth();
+  const { data: session } = useSession(authClient);
 
   const { mutateAsync: changeEmail, isPending } = useChangeEmail(authClient, {
-    onSuccess: () => toast.success(localization.settings.changeEmailSuccess)
-  })
+    onSuccess: () => toast.success(localization.settings.changeEmailSuccess),
+  });
 
   const form = useAuthForm({
     defaultValues: { email: "" },
     onSubmit: async ({ value }) =>
       await changeEmail({
-        callbackURL: getViewURL(
-          baseURL,
-          basePaths.settings,
-          viewPaths.settings.account
-        ),
-        newEmail: value.email
-      })
-  })
+        callbackURL: getViewURL(baseURL, basePaths.settings, viewPaths.settings.account),
+        newEmail: value.email,
+      }),
+  });
 
   useEffect(() => {
-    if (session) form.reset({ email: session.user.email })
-  }, [form, session])
+    if (session) form.reset({ email: session.user.email });
+  }, [form, session]);
 
   return (
     <div>
-      <h2 className="text-sm font-semibold mb-3">
-        {localization.settings.changeEmail}
-      </h2>
+      <h2 className="text-sm font-semibold mb-3">{localization.settings.changeEmail}</h2>
 
       <form.AppForm>
         <form.AuthFormRoot>
@@ -66,17 +60,15 @@ export function ChangeEmail({ className }: ChangeEmailProps) {
                   onChange: ({ value }) =>
                     validateEmailAddress(value, {
                       invalidMessage: localization.auth.invalidEmail,
-                      requiredMessage: localization.auth.fieldRequired
-                    })
+                      requiredMessage: localization.auth.fieldRequired,
+                    }),
                 }}
               >
                 {(field) => {
-                  const isInvalid = isAuthFormFieldInvalid(field.state.meta)
+                  const isInvalid = isAuthFormFieldInvalid(field.state.meta);
                   return (
                     <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor="email">
-                        {localization.auth.email}
-                      </FieldLabel>
+                      <FieldLabel htmlFor="email">{localization.auth.email}</FieldLabel>
                       {session ? (
                         <Input
                           id="email"
@@ -85,9 +77,7 @@ export function ChangeEmail({ className }: ChangeEmailProps) {
                           autoComplete="email"
                           value={field.state.value}
                           onBlur={field.handleBlur}
-                          onChange={(event) =>
-                            field.handleChange(event.target.value)
-                          }
+                          onChange={(event) => field.handleChange(event.target.value)}
                           placeholder={localization.auth.emailPlaceholder}
                           disabled={isPending}
                           required
@@ -100,7 +90,7 @@ export function ChangeEmail({ className }: ChangeEmailProps) {
                       )}
                       <field.AuthFormFieldError />
                     </Field>
-                  )
+                  );
                 }}
               </form.AppField>
             </CardContent>
@@ -118,5 +108,5 @@ export function ChangeEmail({ className }: ChangeEmailProps) {
         </form.AuthFormRoot>
       </form.AppForm>
     </div>
-  )
+  );
 }

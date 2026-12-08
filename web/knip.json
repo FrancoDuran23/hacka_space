@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["scripts/**/*.mjs"],
+  "ignore": ["test/server-only.ts", "lib/auth/auth-plugin.ts"],
+  "ignoreIssues": {
+    "components/cuenta-ui/**": ["exports", "types"],
+    "components/auth/**": ["exports", "types"]
+  }
+}

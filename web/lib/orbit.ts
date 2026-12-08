@@ -114,5 +114,8 @@ export function tleFields(tle: readonly [string, string]): TleFields | null {
 export function perigeeApogeeKm(rec: SatRec): { perigee: number; apogee: number } {
   const n = rec.no / 60; // rad/s
   const a = Math.cbrt(MU / (n * n));
-  return { perigee: a * (1 - rec.ecco) - EARTH_RADIUS_KM, apogee: a * (1 + rec.ecco) - EARTH_RADIUS_KM };
+  return {
+    perigee: a * (1 - rec.ecco) - EARTH_RADIUS_KM,
+    apogee: a * (1 + rec.ecco) - EARTH_RADIUS_KM,
+  };
 }

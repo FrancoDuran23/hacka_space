@@ -22,7 +22,10 @@ const RANDOM_UUID_POLYFILL = `(function(){var c=globalThis.crypto;if(!c||typeof 
 
 export default function CuentaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`dark ${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable} h-full antialiased`}>
+    <html
+      lang="es"
+      className={`dark ${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable} h-full antialiased`}
+    >
       <head>
         {/* Must run before the auth chunks evaluate: see RANDOM_UUID_POLYFILL. */}
         <script dangerouslySetInnerHTML={{ __html: RANDOM_UUID_POLYFILL }} />
@@ -31,8 +34,12 @@ export default function CuentaLayout({ children }: { children: React.ReactNode }
         <Providers>
           <header className="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
             <Link href="/" className="flex items-baseline gap-3">
-              <span className="font-pixel text-[24px] leading-none tracking-[0.12em] text-white">ORBITCLEAR</span>
-              <span className="hidden text-[12.5px] text-muted-foreground sm:inline">Deorbit deposit escrow</span>
+              <span className="font-pixel text-[24px] leading-none tracking-[0.12em] text-white">
+                ORBITCLEAR
+              </span>
+              <span className="hidden text-[12.5px] text-muted-foreground sm:inline">
+                Deorbit deposit escrow
+              </span>
             </Link>
             <AccountNav />
           </header>

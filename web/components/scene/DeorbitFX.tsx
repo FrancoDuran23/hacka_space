@@ -53,9 +53,27 @@ export function DeorbitFX() {
   );
 
   const falls = useRef(new Map<number, Fall>());
-  const tmp = useMemo(() => ({ p: new THREE.Vector3(), tan: new THREE.Vector3(), rad: new THREE.Vector3(), rnd: new THREE.Vector3(), next: new THREE.Vector3(), date: new Date() }), []);
+  const tmp = useMemo(
+    () => ({
+      p: new THREE.Vector3(),
+      tan: new THREE.Vector3(),
+      rad: new THREE.Vector3(),
+      rnd: new THREE.Vector3(),
+      next: new THREE.Vector3(),
+      date: new Date(),
+    }),
+    [],
+  );
 
-  const emit = (p: THREE.Vector3, v: THREE.Vector3, ttl: number, r: number, g: number, b: number, size: number) => {
+  const emit = (
+    p: THREE.Vector3,
+    v: THREE.Vector3,
+    ttl: number,
+    r: number,
+    g: number,
+    b: number,
+    size: number,
+  ) => {
     const i = fx.cursor;
     fx.cursor = (i + 1) % SPARKS;
     fx.sparks.pos.set([p.x, p.y, p.z], i * 3);
@@ -63,7 +81,8 @@ export function DeorbitFX() {
     fx.life[i] = fx.ttl[i] = ttl;
     fx.base.set([r, g, b, size], i * 4);
   };
-  const randomUnit = (out: THREE.Vector3) => out.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize();
+  const randomUnit = (out: THREE.Vector3) =>
+    out.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize();
 
   useFrame((_, rawDt) => {
     const dt = Math.min(0.05, rawDt);
@@ -119,7 +138,10 @@ export function DeorbitFX() {
         // plasma head
         heads.pos.set([pos.x, pos.y, pos.z], h * 3);
         const gain = 2.5 + 3.5 * heat;
-        heads.col.set([1.0 * gain, (0.42 + 0.3 * heat) * gain, (0.1 + 0.3 * heat) * gain, 0.3 + 0.6 * heat], h * 4);
+        heads.col.set(
+          [1.0 * gain, (0.42 + 0.3 * heat) * gain, (0.1 + 0.3 * heat) * gain, 0.3 + 0.6 * heat],
+          h * 4,
+        );
         heads.size[h] = 0.008 + 0.02 * heat;
         // ignition flash
         const flash = clamp01(1 - (now - fall.t0) / 0.5);
@@ -131,10 +153,24 @@ export function DeorbitFX() {
         const n = 2 + Math.round(7 * heat);
         for (let j = 0; j < n; j++) {
           randomUnit(tmp.rnd);
-          tmp.p.copy(pos).addScaledVector(tmp.rnd, 0.0015 + 0.003 * heat).addScaledVector(tmp.tan, -Math.random() * 0.006);
-          tmp.rnd.multiplyScalar(0.006 + 0.012 * heat).addScaledVector(tmp.tan, -(0.015 + 0.05 * Math.random())).addScaledVector(tmp.rad, 0.008 * Math.random());
+          tmp.p
+            .copy(pos)
+            .addScaledVector(tmp.rnd, 0.0015 + 0.003 * heat)
+            .addScaledVector(tmp.tan, -Math.random() * 0.006);
+          tmp.rnd
+            .multiplyScalar(0.006 + 0.012 * heat)
+            .addScaledVector(tmp.tan, -(0.015 + 0.05 * Math.random()))
+            .addScaledVector(tmp.rad, 0.008 * Math.random());
           const hot = Math.random();
-          emit(tmp.p, tmp.rnd, 0.45 + Math.random() * 0.9, 4.5 + 2 * hot, 1.2 + 2.6 * hot * heat, 0.25 + 1.2 * hot * heat, 0.0018 + 0.0042 * Math.random() * (0.4 + heat));
+          emit(
+            tmp.p,
+            tmp.rnd,
+            0.45 + Math.random() * 0.9,
+            4.5 + 2 * hot,
+            1.2 + 2.6 * hot * heat,
+            0.25 + 1.2 * hot * heat,
+            0.0018 + 0.0042 * Math.random() * (0.4 + heat),
+          );
         }
       } else {
         if (fall.burnedAt == null) {
@@ -145,7 +181,15 @@ export function DeorbitFX() {
             const speed = 0.015 + 0.16 * Math.pow(Math.random(), 2);
             tmp.rnd.multiplyScalar(speed);
             const hot = Math.random();
-            emit(pos, tmp.rnd, 0.6 + Math.random() * 1.5, 5 + 3 * hot, 1.6 + 3.4 * hot, 0.3 + 2.4 * hot, 0.002 + 0.006 * Math.random());
+            emit(
+              pos,
+              tmp.rnd,
+              0.6 + Math.random() * 1.5,
+              5 + 3 * hot,
+              1.6 + 3.4 * hot,
+              0.3 + 2.4 * hot,
+              0.002 + 0.006 * Math.random(),
+            );
           }
           settleDeorbit(id);
         }

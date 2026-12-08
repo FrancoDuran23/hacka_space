@@ -33,7 +33,10 @@ const mem = new Map<number, { at: number; v: LiveTle | null }>();
 async function fetchTleRemote(catnr: number): Promise<LiveTle | null> {
   try {
     // bounded: a CelesTrak that hangs must not hang the page (a miss is remembered in `mem` for MEM_MS)
-    const res = await fetch(`${CELESTRAK_GP}?CATNR=${catnr}&FORMAT=tle`, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
+    const res = await fetch(`${CELESTRAK_GP}?CATNR=${catnr}&FORMAT=tle`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
     if (!res.ok) return null;
     const lines = (await res.text())
       .split("\n")
@@ -49,12 +52,18 @@ async function fetchTleRemote(catnr: number): Promise<LiveTle | null> {
 
 // ───────────────────────────── orbital_tle ─────────────────────────────
 
-async function readTleRows(ids: number[]): Promise<Map<number, { line1: string; line2: string; epoch: string | null; fetchedAt: Date }>> {
-  const out = new Map<number, { line1: string; line2: string; epoch: string | null; fetchedAt: Date }>();
+async function readTleRows(
+  ids: number[],
+): Promise<Map<number, { line1: string; line2: string; epoch: string | null; fetchedAt: Date }>> {
+  const out = new Map<
+    number,
+    { line1: string; line2: string; epoch: string | null; fetchedAt: Date }
+  >();
   if (!ids.length) return out;
   try {
     const rows = await db.select().from(orbitalTle).where(inArray(orbitalTle.catnr, ids));
-    for (const r of rows) out.set(r.catnr, { line1: r.line1, line2: r.line2, epoch: r.epoch, fetchedAt: r.fetchedAt });
+    for (const r of rows)
+      out.set(r.catnr, { line1: r.line1, line2: r.line2, epoch: r.epoch, fetchedAt: r.fetchedAt });
   } catch {
     /* DB opcional */
   }
@@ -65,8 +74,18 @@ async function writeTle(catnr: number, name: string, v: LiveTle) {
   try {
     await db
       .insert(orbitalTle)
-      .values({ catnr, name, line1: v.tle[0], line2: v.tle[1], epoch: v.epoch, fetchedAt: new Date() })
-      .onConflictDoUpdate({ target: orbitalTle.catnr, set: { name, line1: v.tle[0], line2: v.tle[1], epoch: v.epoch, fetchedAt: new Date() } });
+      .values({
+        catnr,
+        name,
+        line1: v.tle[0],
+        line2: v.tle[1],
+        epoch: v.epoch,
+        fetchedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: orbitalTle.catnr,
+        set: { name, line1: v.tle[0], line2: v.tle[1], epoch: v.epoch, fetchedAt: new Date() },
+      });
   } catch {
     /* DB opcional */
   }
@@ -102,14 +121,22 @@ export async function refreshTles(objects: DebrisObject[]): Promise<TleInfo> {
   for (const o of objects) {
     const m = mem.get(o.objectId);
     const r = stored.get(o.objectId);
-    const v: LiveTle | null = (m && now - m.at < MEM_MS ? m.v : null) ?? m?.v ?? (r ? { tle: [r.line1, r.line2], epoch: r.epoch } : null);
+    const v: LiveTle | null =
+      (m && now - m.at < MEM_MS ? m.v : null) ??
+      m?.v ??
+      (r ? { tle: [r.line1, r.line2], epoch: r.epoch } : null);
     if (!v) continue;
     o.tle = v.tle;
     o.tleEpoch = v.epoch ?? undefined;
     live++;
     if (v.epoch && (!oldest || v.epoch < oldest)) oldest = v.epoch;
   }
-  return { live, total: objects.length, oldestEpoch: oldest, fetchedAt: new Date(now).toISOString() };
+  return {
+    live,
+    total: objects.length,
+    oldestEpoch: oldest,
+    fetchedAt: new Date(now).toISOString(),
+  };
 }
 
 // ───────────────────────────── orbital_satcat ─────────────────────────────
@@ -181,7 +208,9 @@ async function fetchSatcatRemote(): Promise<Map<number, SatcatMeta> | null> {
   }
 }
 
-async function readSatcatRows(ids: number[]): Promise<Map<number, SatcatMeta & { fetchedAt: Date }>> {
+async function readSatcatRows(
+  ids: number[],
+): Promise<Map<number, SatcatMeta & { fetchedAt: Date }>> {
   const out = new Map<number, SatcatMeta & { fetchedAt: Date }>();
   if (!ids.length) return out;
   try {
@@ -283,7 +312,20 @@ async function getSatcat(ids: number[]): Promise<Map<number, SatcatMeta>> {
   for (const id of remoteIds) {
     const v = fresh?.get(id) ?? null;
     const fallback = stored.get(id);
-    const meta = v ?? (fallback ? { objectType: fallback.objectType, opsStatus: fallback.opsStatus, owner: fallback.owner, decayDate: fallback.decayDate, intlDes: fallback.intlDes, launchDate: fallback.launchDate, launchSite: fallback.launchSite, rcs: fallback.rcs } : null);
+    const meta =
+      v ??
+      (fallback
+        ? {
+            objectType: fallback.objectType,
+            opsStatus: fallback.opsStatus,
+            owner: fallback.owner,
+            decayDate: fallback.decayDate,
+            intlDes: fallback.intlDes,
+            launchDate: fallback.launchDate,
+            launchSite: fallback.launchSite,
+            rcs: fallback.rcs,
+          }
+        : null);
     satcatMem.set(id, { at: now, v: meta });
     if (meta) out.set(id, meta);
     if (v) await writeSatcatRows({ catnr: id, ...v });
@@ -325,7 +367,12 @@ function parseCatalog(text: string): CatalogObject[] {
       const objectId = Number(l.slice(2, 7).trim());
       const sameId = objectId > 0 && l.slice(2, 7).trim() === l2.slice(2, 7).trim();
       if (sameId)
-        out.push({ objectId, name: name || `NORAD ${objectId}`, tle: [l.slice(0, 69), l2.slice(0, 69)], tleEpoch: tleEpochISO(l) ?? undefined });
+        out.push({
+          objectId,
+          name: name || `NORAD ${objectId}`,
+          tle: [l.slice(0, 69), l2.slice(0, 69)],
+          tleEpoch: tleEpochISO(l) ?? undefined,
+        });
       name = "";
       i++;
     } else if (!l.startsWith("2 ")) {
@@ -335,7 +382,9 @@ function parseCatalog(text: string): CatalogObject[] {
   return out;
 }
 
-async function readCatalogRows(g: string): Promise<{ objects: CatalogObject[]; fetchedAt: number } | null> {
+async function readCatalogRows(
+  g: string,
+): Promise<{ objects: CatalogObject[]; fetchedAt: number } | null> {
   try {
     const rows = await db.select().from(catalogObject).where(eq(catalogObject.groupName, g));
     if (!rows.length) return null;
@@ -407,7 +456,15 @@ async function writeCatalogRows(g: string, objects: CatalogObject[]) {
         },
       });
     // drop objects that left the group
-    await db.delete(catalogObject).where(and(eq(catalogObject.groupName, g), notInArray(catalogObject.catnr, objects.map((o) => o.objectId))));
+    await db.delete(catalogObject).where(
+      and(
+        eq(catalogObject.groupName, g),
+        notInArray(
+          catalogObject.catnr,
+          objects.map((o) => o.objectId),
+        ),
+      ),
+    );
   } catch {
     /* DB opcional */
   }
@@ -418,16 +475,23 @@ export async function getCatalog(group: string): Promise<CatalogSnapshot> {
   const g = CATALOG_GROUPS.has(group) ? group : "visual";
   const now = Date.now();
   const hit = catalogMem.get(g);
-  if (hit && now - hit.at < MEM_MS) return { group: g, fetchedAt: new Date(hit.at).toISOString(), objects: hit.v };
+  if (hit && now - hit.at < MEM_MS)
+    return { group: g, fetchedAt: new Date(hit.at).toISOString(), objects: hit.v };
 
   const stored = await readCatalogRows(g);
   if (stored && now - stored.fetchedAt < TLE_TTL_MS) {
     catalogMem.set(g, { at: now, v: stored.objects });
-    return { group: g, fetchedAt: new Date(stored.fetchedAt).toISOString(), objects: stored.objects };
+    return {
+      group: g,
+      fetchedAt: new Date(stored.fetchedAt).toISOString(),
+      objects: stored.objects,
+    };
   }
 
   let objects = stored?.objects ?? [];
-  const res = await fetch(`${CELESTRAK_GP}?GROUP=${g}&FORMAT=tle`, { cache: "no-store" }).catch(() => null);
+  const res = await fetch(`${CELESTRAK_GP}?GROUP=${g}&FORMAT=tle`, { cache: "no-store" }).catch(
+    () => null,
+  );
   if (res?.ok) {
     const parsed = parseCatalog(await res.text());
     if (parsed.length) {
@@ -494,7 +558,11 @@ async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 async function get(url: string): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(url, { headers: HEADERS, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    res = await fetch(url, {
+      headers: HEADERS,
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
   } catch {
     throw new CelestrakError("CelesTrak no respondió a tiempo. Probá de nuevo en un rato.");
   }
@@ -521,7 +589,8 @@ export function currentTle(norad: number): Promise<[string, string] | null> {
   return cached(`tle:${norad}`, async () => {
     const res = await get(`${GP_URL}?CATNR=${norad}&FORMAT=JSON`);
     if (res.status === 404) return null;
-    if (!res.ok) throw new CelestrakError(`CelesTrak respondió ${res.status} a los elementos orbitales.`);
+    if (!res.ok)
+      throw new CelestrakError(`CelesTrak respondió ${res.status} a los elementos orbitales.`);
     const body = (await res.json().catch(() => null)) as Omm[] | null;
     const omm = Array.isArray(body) ? body[0] : null;
     return omm?.NORAD_CAT_ID ? ommToTle(omm) : null;
@@ -548,12 +617,22 @@ export async function rememberOrbital(record: SatcatRecord, tle: [string, string
   });
 }
 
-export async function storedOrbital(norad: number): Promise<{ name: string; owner: string; objectType: string; tle: [string, string] } | null> {
+export async function storedOrbital(
+  norad: number,
+): Promise<{ name: string; owner: string; objectType: string; tle: [string, string] } | null> {
   const [tles, metas] = await Promise.all([readTleRows([norad]), readSatcatRows([norad])]);
   const t = tles.get(norad);
   if (!t) return null;
-  const rows = await db.select({ name: orbitalTle.name }).from(orbitalTle).where(eq(orbitalTle.catnr, norad)).catch(() => []);
+  const rows = await db
+    .select({ name: orbitalTle.name })
+    .from(orbitalTle)
+    .where(eq(orbitalTle.catnr, norad))
+    .catch(() => []);
   const m = metas.get(norad);
-  return { name: rows[0]?.name ?? `NORAD ${norad}`, owner: m?.owner ?? "—", objectType: m?.objectType ?? "PAY", tle: [t.line1, t.line2] };
+  return {
+    name: rows[0]?.name ?? `NORAD ${norad}`,
+    owner: m?.owner ?? "—",
+    objectType: m?.objectType ?? "PAY",
+    tle: [t.line1, t.line2],
+  };
 }
-

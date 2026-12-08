@@ -19,13 +19,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function GlobalStats({
-  stats,
-  total,
-}: {
-  stats: Stats;
-  total: number;
-}) {
+export function GlobalStats({ stats, total }: { stats: Stats; total: number }) {
   const counts: { st: EscrowStatus; n: number }[] = [
     { st: "ACTIVE", n: stats.active },
     { st: "EXPIRING", n: stats.expiring },
@@ -37,9 +31,7 @@ export function GlobalStats({
     <Card>
       <CardHeader>
         <CardTitle>Resumen global</CardTitle>
-        <CardDescription>
-          Todos los escrows del snapshot, sin filtrar por operador.
-        </CardDescription>
+        <CardDescription>Todos los escrows del snapshot, sin filtrar por operador.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">

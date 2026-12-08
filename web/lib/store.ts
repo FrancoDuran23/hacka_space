@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { CatalogObject, DataSource, DebrisObject, TleInfo } from "./types";
 
 /** Stages of a DEORBIT run for one object. */
-export type DeorbitPhase = "verifying" | "falling" | "burned" | "failed";
+type DeorbitPhase = "verifying" | "falling" | "burned" | "failed";
 
 export interface DeorbitRun {
   phase: DeorbitPhase;
@@ -16,7 +16,7 @@ export interface DeorbitRun {
   error?: string;
 }
 
-export type FeedTone = "ok" | "warn" | "bad" | "info" | "sys";
+type FeedTone = "ok" | "warn" | "bad" | "info" | "sys";
 
 export interface FeedLine {
   key: string;
@@ -31,7 +31,7 @@ export interface FeedLine {
   live: boolean;
 }
 
-export type RendererKind = "WEBGPU" | "WEBGL2";
+type RendererKind = "WEBGPU" | "WEBGL2";
 
 export interface AppState {
   objects: DebrisObject[];
@@ -45,8 +45,6 @@ export interface AppState {
   explorer: string;
   selectedId: number | null;
   hoveredId: number | null;
-  /** Catalog satellite under the cursor (not an escrow). */
-  hoveredCatalog: number | null;
   runs: Record<number, DeorbitRun>;
   feed: FeedLine[];
   /** boot sequence finished: scene fades in, panels assemble */
@@ -68,7 +66,6 @@ let state: AppState = {
   explorer: "",
   selectedId: null,
   hoveredId: null,
-  hoveredCatalog: null,
   runs: {},
   feed: [],
   booted: false,
@@ -97,7 +94,9 @@ export function useApp<T>(pick: (s: AppState) => T): T {
 }
 
 let feedSeq = 0;
-export function pushFeed(line: Omit<FeedLine, "key" | "at" | "live"> & { at?: number; live?: boolean }) {
+export function pushFeed(
+  line: Omit<FeedLine, "key" | "at" | "live"> & { at?: number; live?: boolean },
+) {
   const full: FeedLine = { key: `f${++feedSeq}`, at: Date.now(), live: true, ...line };
   app.set((s) => ({ feed: [full, ...s.feed].slice(0, 60) }));
 }
@@ -161,9 +160,19 @@ function subscribeTick(l: Listener) {
 }
 
 /** Simulated time in ms (0 until mounted). */
-export const useSimTime = () => useSyncExternalStore(subscribeTick, () => simSample, () => 0);
+export const useSimTime = () =>
+  useSyncExternalStore(
+    subscribeTick,
+    () => simSample,
+    () => 0,
+  );
 /** Wall clock in ms (0 until mounted). */
-export const useRealTime = () => useSyncExternalStore(subscribeTick, () => realSample, () => 0);
+export const useRealTime = () =>
+  useSyncExternalStore(
+    subscribeTick,
+    () => realSample,
+    () => 0,
+  );
 
 // Dev-only handle for poking the simulation from the browser console / end-to-end checks.
 if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {

@@ -1,28 +1,25 @@
-"use client"
+"use client";
 
-import {
-  getAuthErrorMessage,
-  isReauthenticationRequiredError
-} from "@better-auth-ui/core"
-import { useAuth, useListSessions, useSession } from "@better-auth-ui/react"
-import { Fragment } from "react"
-import { Card, CardContent } from "@/components/cuenta-ui/card"
+import { getAuthErrorMessage, isReauthenticationRequiredError } from "@better-auth-ui/core";
+import { useAuth, useListSessions, useSession } from "@better-auth-ui/react";
+import { Fragment } from "react";
+import { Card, CardContent } from "@/components/cuenta-ui/card";
 import {
   Item,
   ItemContent,
   ItemGroup,
   ItemMedia,
-  ItemSeparator
-} from "@/components/cuenta-ui/item"
-import { Skeleton } from "@/components/cuenta-ui/skeleton"
-import { cn } from "cn"
-import { ReauthenticationAction } from "../../reauthentication"
-import { ActiveSession } from "./active-session"
-import { SessionActions } from "./session-actions"
+  ItemSeparator,
+} from "@/components/cuenta-ui/item";
+import { Skeleton } from "@/components/cuenta-ui/skeleton";
+import { cn } from "cn";
+import { ReauthenticationAction } from "../../reauthentication";
+import { ActiveSession } from "./active-session";
+import { SessionActions } from "./session-actions";
 
 export type ActiveSessionsProps = {
-  className?: string
-}
+  className?: string;
+};
 
 /**
  * Render a card listing all active sessions for the current user with revoke controls.
@@ -33,23 +30,21 @@ export type ActiveSessionsProps = {
  * @returns A JSX element containing the sessions card
  */
 export function ActiveSessions({ className }: ActiveSessionsProps) {
-  const { authClient, localization } = useAuth()
-  const { data: session } = useSession(authClient)
+  const { authClient, localization } = useAuth();
+  const { data: session } = useSession(authClient);
 
   const sessionsQuery = useListSessions(authClient, {
-    meta: { errorPresentation: "inline" }
-  })
-  const { data: sessions, error, isPending } = sessionsQuery
+    meta: { errorPresentation: "inline" },
+  });
+  const { data: sessions, error, isPending } = sessionsQuery;
 
   const activeSessions = [...(sessions ?? [])].sort((activeSession) =>
-    activeSession.id === session?.session.id ? -1 : 1
-  )
+    activeSession.id === session?.session.id ? -1 : 1,
+  );
 
   return (
     <div>
-      <h2 className="text-sm font-semibold mb-3">
-        {localization.settings.activeSessions}
-      </h2>
+      <h2 className="text-sm font-semibold mb-3">{localization.settings.activeSessions}</h2>
 
       <Card className={cn("gap-0 p-0", className)}>
         <CardContent className="p-0">
@@ -57,8 +52,7 @@ export function ActiveSessions({ className }: ActiveSessionsProps) {
             <ReauthenticationAction />
           ) : error ? (
             <div role="alert" className="p-4 text-destructive text-sm">
-              {getAuthErrorMessage(error, localization) ??
-                localization.errors.generic}
+              {getAuthErrorMessage(error, localization) ?? localization.errors.generic}
             </div>
           ) : isPending ? (
             <SessionRowSkeleton />
@@ -76,13 +70,13 @@ export function ActiveSessions({ className }: ActiveSessionsProps) {
         {!isPending && !error && (
           <SessionActions
             hasOtherSessions={activeSessions.some(
-              (activeSession) => activeSession.id !== session?.session.id
+              (activeSession) => activeSession.id !== session?.session.id,
             )}
           />
         )}
       </Card>
     </div>
-  )
+  );
 }
 
 function SessionRowSkeleton() {
@@ -96,5 +90,5 @@ function SessionRowSkeleton() {
         <Skeleton className="h-3 w-32" />
       </ItemContent>
     </Item>
-  )
+  );
 }

@@ -1,6 +1,6 @@
 import type { DebrisObject, EscrowStatus, Stats } from "./types";
 
-export const HOUR = 3_600_000;
+const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 
 /** Status at a given (possibly simulated) instant. Past the deadline the deposit is forfeitable by anyone. */
@@ -33,7 +33,11 @@ export function netBalanceAt(o: DebrisObject, now: number): number {
   return balance(o, now, statusAt(o, now));
 }
 
-export function balanceSeries(o: DebrisObject, now: number, points = 48): { t: number; v: number }[] {
+export function balanceSeries(
+  o: DebrisObject,
+  now: number,
+  points = 48,
+): { t: number; v: number }[] {
   const start = Date.parse(o.createdAt);
   const status = statusAt(o, now);
   const end = Math.max(start + HOUR, now);
@@ -44,7 +48,16 @@ export function balanceSeries(o: DebrisObject, now: number, points = 48): { t: n
 }
 
 export function computeStats(objects: DebrisObject[], now: number): Stats {
-  const s: Stats = { totalLocked: 0, totalRefunded: 0, totalForfeited: 0, active: 0, expiring: 0, forfeited: 0, refunded: 0, operators: [] };
+  const s: Stats = {
+    totalLocked: 0,
+    totalRefunded: 0,
+    totalForfeited: 0,
+    active: 0,
+    expiring: 0,
+    forfeited: 0,
+    refunded: 0,
+    operators: [],
+  };
   const byOperator = new Map<string, number>();
   for (const o of objects) {
     const st = statusAt(o, now);
@@ -57,7 +70,9 @@ export function computeStats(objects: DebrisObject[], now: number): Stats {
     if (st === "FORFEITED") s.totalForfeited += o.deposit;
     byOperator.set(o.owner, (byOperator.get(o.owner) ?? 0) + o.deposit);
   }
-  s.operators = [...byOperator].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount);
+  s.operators = [...byOperator]
+    .map(([name, amount]) => ({ name, amount }))
+    .sort((a, b) => b.amount - a.amount);
   return s;
 }
 

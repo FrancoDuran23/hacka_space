@@ -7,13 +7,7 @@ import { Badge } from "@/components/cuenta-ui/badge";
 import { Button } from "@/components/cuenta-ui/button";
 import { claimOperator, unclaimOperator } from "@/lib/regulador/actions";
 
-export function OperatorClaims({
-  operators,
-  claimed,
-}: {
-  operators: string[];
-  claimed: string[];
-}) {
+export function OperatorClaims({ operators, claimed }: { operators: string[]; claimed: string[] }) {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,9 +17,7 @@ export function OperatorClaims({
     setError(null);
     setPending(operator);
     try {
-      const res = isClaimed
-        ? await unclaimOperator(operator)
-        : await claimOperator(operator);
+      const res = isClaimed ? await unclaimOperator(operator) : await claimOperator(operator);
       if (!res.ok) {
         setError(res.error);
         return;
@@ -39,11 +31,7 @@ export function OperatorClaims({
   }
 
   if (operators.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No hay operadores en el dataset actual.
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">No hay operadores en el dataset actual.</p>;
   }
 
   return (
@@ -58,11 +46,7 @@ export function OperatorClaims({
             >
               <div className="flex min-w-0 items-center gap-2">
                 <Badge variant={isClaimed ? "default" : "outline"}>{op}</Badge>
-                {isClaimed && (
-                  <span className="text-xs text-muted-foreground">
-                    Supervisado
-                  </span>
-                )}
+                {isClaimed && <span className="text-xs text-muted-foreground">Supervisado</span>}
               </div>
               <Button
                 type="button"
@@ -71,11 +55,7 @@ export function OperatorClaims({
                 disabled={pending !== null}
                 onClick={() => toggle(op, isClaimed)}
               >
-                {pending === op
-                  ? "Guardando…"
-                  : isClaimed
-                    ? "Dejar de supervisar"
-                    : "Supervisar"}
+                {pending === op ? "Guardando…" : isClaimed ? "Dejar de supervisar" : "Supervisar"}
               </Button>
             </li>
           );

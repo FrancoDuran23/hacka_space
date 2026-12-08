@@ -14,15 +14,10 @@ import {
 import { getEscrows } from "@/lib/escrow";
 import { utcClock, utcDate } from "@/lib/format";
 import { computeStats } from "@/lib/status";
-import type {
-  DataSource,
-  DebrisObject,
-  EscrowSnapshot,
-  Stats,
-} from "@/lib/types";
+import type { DataSource, DebrisObject, EscrowSnapshot, Stats } from "@/lib/types";
 
 /** Emails admin, separados por coma (case-insensitive). */
-export function adminEmails(): string[] {
+function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
@@ -56,12 +51,9 @@ export interface AdminOverview {
   snapshot: { source: DataSource; fetchedAt: string; explorer: string };
 }
 
-const errMsg = (e: unknown) =>
-  (e instanceof Error ? e.message : String(e)).slice(0, 200);
+const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 200);
 
-async function attempt<T>(
-  p: Promise<T>,
-): Promise<{ v: T | null; err: string | null }> {
+async function attempt<T>(p: Promise<T>): Promise<{ v: T | null; err: string | null }> {
   try {
     return { v: await p, err: null };
   } catch (e) {
@@ -172,10 +164,7 @@ async function overviewRegulators(): Promise<AdminRegulator[]> {
         operator: regulatorOperators.operator,
       })
       .from(regulators)
-      .leftJoin(
-        regulatorOperators,
-        eq(regulatorOperators.regulatorId, regulators.id),
-      )
+      .leftJoin(regulatorOperators, eq(regulatorOperators.regulatorId, regulators.id))
       .orderBy(asc(regulators.agency), asc(regulatorOperators.operator));
 
     const byId = new Map<string, AdminRegulator>();
@@ -209,10 +198,7 @@ async function overviewWalletCount(): Promise<number> {
 
 async function overviewContracts(): Promise<ContractAddress[]> {
   try {
-    return await db
-      .select()
-      .from(contractAddresses)
-      .orderBy(asc(contractAddresses.name));
+    return await db.select().from(contractAddresses).orderBy(asc(contractAddresses.name));
   } catch {
     return [];
   }

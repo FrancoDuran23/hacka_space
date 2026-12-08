@@ -57,7 +57,9 @@ describe("OrbitClearEscrow", function () {
       const dataHash = hashOf("envisat-satcat-record");
 
       await expect(
-        escrow.connect(relayer).register(ENVISAT, operator.address, launchedAt, launchedAt, 0, dataHash),
+        escrow
+          .connect(relayer)
+          .register(ENVISAT, operator.address, launchedAt, launchedAt, 0, dataHash),
       )
         .to.emit(escrow, "Registered")
         .withArgs(
@@ -84,10 +86,11 @@ describe("OrbitClearEscrow", function () {
     });
 
     it("el monto depende de la banda orbital", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
-      await escrow.connect(relayer).register(ENVISAT, operator.address, now - YEAR, now - YEAR, 2, hashOf("alta"));
+      await escrow
+        .connect(relayer)
+        .register(ENVISAT, operator.address, now - YEAR, now - YEAR, 2, hashOf("alta"));
 
       const e = await escrow.escrowOf(ENVISAT);
       expect(e.deposit).to.equal(BAND_AMOUNT[2]);
@@ -95,40 +98,46 @@ describe("OrbitClearEscrow", function () {
     });
 
     it("solo el relayer puede registrar", async function () {
-      const { escrow, operator, stranger, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, operator, stranger, now } = await networkHelpers.loadFixture(deployFixture);
 
       await expect(
-        escrow.connect(stranger).register(ENVISAT, operator.address, now - YEAR, now - YEAR, 0, hashOf("x")),
-      )
-        .to.be.revertedWithCustomError(escrow, "NotRelayer");
+        escrow
+          .connect(stranger)
+          .register(ENVISAT, operator.address, now - YEAR, now - YEAR, 0, hashOf("x")),
+      ).to.be.revertedWithCustomError(escrow, "NotRelayer");
     });
 
     it("no se puede registrar dos veces el mismo NORAD", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
-      await escrow.connect(relayer).register(ENVISAT, operator.address, now - YEAR, now - YEAR, 0, hashOf("x"));
+      await escrow
+        .connect(relayer)
+        .register(ENVISAT, operator.address, now - YEAR, now - YEAR, 0, hashOf("x"));
 
       await expect(
-        escrow.connect(relayer).register(ENVISAT, operator.address, now - YEAR, now - YEAR, 0, hashOf("y")),
+        escrow
+          .connect(relayer)
+          .register(ENVISAT, operator.address, now - YEAR, now - YEAR, 0, hashOf("y")),
       )
         .to.be.revertedWithCustomError(escrow, "AlreadyRegistered")
         .withArgs(ENVISAT);
     });
 
     it("rechaza banda invalida y fecha de lanzamiento futura", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
       await expect(
-        escrow.connect(relayer).register(ENVISAT, operator.address, now - YEAR, now - YEAR, 3, hashOf("x")),
+        escrow
+          .connect(relayer)
+          .register(ENVISAT, operator.address, now - YEAR, now - YEAR, 3, hashOf("x")),
       )
         .to.be.revertedWithCustomError(escrow, "InvalidBand")
         .withArgs(3);
 
       await expect(
-        escrow.connect(relayer).register(ENVISAT, operator.address, now + 86400, now + 86400, 0, hashOf("x")),
+        escrow
+          .connect(relayer)
+          .register(ENVISAT, operator.address, now + 86400, now + 86400, 0, hashOf("x")),
       ).to.be.revertedWithCustomError(escrow, "InvalidLaunchDate");
     });
   });
@@ -139,7 +148,14 @@ describe("OrbitClearEscrow", function () {
 
       await escrow
         .connect(relayer)
-        .register(ENVISAT, operator.address, ENVISAT_LAUNCH, ENVISAT_LAUNCH, 1, hashOf("envisat-satcat"));
+        .register(
+          ENVISAT,
+          operator.address,
+          ENVISAT_LAUNCH,
+          ENVISAT_LAUNCH,
+          1,
+          hashOf("envisat-satcat"),
+        );
 
       const e = await escrow.escrowOf(ENVISAT);
       expect(e.deadline).to.equal(BigInt(ENVISAT_LAUNCH + 10 * YEAR));
@@ -151,7 +167,14 @@ describe("OrbitClearEscrow", function () {
 
       await escrow
         .connect(relayer)
-        .register(ENVISAT, operator.address, ENVISAT_LAUNCH, ENVISAT_MISSION_END, 1, hashOf("envisat-satcat"));
+        .register(
+          ENVISAT,
+          operator.address,
+          ENVISAT_LAUNCH,
+          ENVISAT_MISSION_END,
+          1,
+          hashOf("envisat-satcat"),
+        );
 
       const e = await escrow.escrowOf(ENVISAT);
       expect(e.missionEndsAt).to.equal(BigInt(ENVISAT_MISSION_END));
@@ -160,35 +183,47 @@ describe("OrbitClearEscrow", function () {
     });
 
     it("un fin de mision futuro corre el plazo: un satelite viejo en operacion no nace vencido", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
       // lanzado hace 6 anios en banda baja (5 anios): contado desde el lanzamiento ya venceria
       const launchedAt = now - 6 * YEAR;
       const missionEndsAt = now + 3 * YEAR;
       await expect(
-        escrow.connect(relayer).register(ENVISAT, operator.address, launchedAt, missionEndsAt, 0, hashOf("activo")),
+        escrow
+          .connect(relayer)
+          .register(ENVISAT, operator.address, launchedAt, missionEndsAt, 0, hashOf("activo")),
       )
         .to.emit(escrow, "Registered")
-        .withArgs(ENVISAT, operator.address, 0, launchedAt, missionEndsAt, missionEndsAt + 5 * YEAR, BAND_AMOUNT[0], hashOf("activo"));
+        .withArgs(
+          ENVISAT,
+          operator.address,
+          0,
+          launchedAt,
+          missionEndsAt,
+          missionEndsAt + 5 * YEAR,
+          BAND_AMOUNT[0],
+          hashOf("activo"),
+        );
 
       expect(await escrow.isExpired(ENVISAT)).to.equal(false);
     });
 
     it("rechaza un fin de mision anterior al lanzamiento", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
       await expect(
-        escrow.connect(relayer).register(ENVISAT, operator.address, now - YEAR, now - 2 * YEAR, 0, hashOf("x")),
+        escrow
+          .connect(relayer)
+          .register(ENVISAT, operator.address, now - YEAR, now - 2 * YEAR, 0, hashOf("x")),
       ).to.be.revertedWithCustomError(escrow, "InvalidMissionEnd");
     });
 
     it("un satelite recien lanzado no esta vencido", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
-      await escrow.connect(relayer).register(ENVISAT, operator.address, now, now, 0, hashOf("nuevo"));
+      await escrow
+        .connect(relayer)
+        .register(ENVISAT, operator.address, now, now, 0, hashOf("nuevo"));
 
       expect(await escrow.isExpired(ENVISAT)).to.equal(false);
     });
@@ -211,7 +246,9 @@ describe("OrbitClearEscrow", function () {
         await networkHelpers.loadFixture(deployFixture);
 
       const launchedAt = now - YEAR;
-      await escrow.connect(relayer).register(DECAYED, operator.address, launchedAt, launchedAt, 0, hashOf("gp"));
+      await escrow
+        .connect(relayer)
+        .register(DECAYED, operator.address, launchedAt, launchedAt, 0, hashOf("gp"));
 
       const before = await token.balanceOf(operator.address);
 
@@ -231,7 +268,9 @@ describe("OrbitClearEscrow", function () {
         await networkHelpers.loadFixture(deployFixture);
 
       const launchedAt = now - 6 * YEAR;
-      await escrow.connect(relayer).register(DECAYED, operator.address, launchedAt, launchedAt, 0, hashOf("gp"));
+      await escrow
+        .connect(relayer)
+        .register(DECAYED, operator.address, launchedAt, launchedAt, 0, hashOf("gp"));
 
       const before = await token.balanceOf(fund.address);
 
@@ -247,10 +286,13 @@ describe("OrbitClearEscrow", function () {
       const { escrow, relayer, operator, stranger, now } =
         await networkHelpers.loadFixture(deployFixture);
 
-      await escrow.connect(relayer).register(DECAYED, operator.address, now - YEAR, now - YEAR, 0, hashOf("gp"));
+      await escrow
+        .connect(relayer)
+        .register(DECAYED, operator.address, now - YEAR, now - YEAR, 0, hashOf("gp"));
 
-      await expect(escrow.connect(stranger).attestReentry(DECAYED, now, hashOf("x")))
-        .to.be.revertedWithCustomError(escrow, "NotRelayer");
+      await expect(
+        escrow.connect(stranger).attestReentry(DECAYED, now, hashOf("x")),
+      ).to.be.revertedWithCustomError(escrow, "NotRelayer");
 
       await escrow.connect(relayer).attestReentry(DECAYED, now, hashOf("satcat-decay"));
 
@@ -267,7 +309,14 @@ describe("OrbitClearEscrow", function () {
 
       await escrow
         .connect(relayer)
-        .register(ENVISAT, operator.address, ENVISAT_LAUNCH, ENVISAT_LAUNCH, 1, hashOf("envisat-satcat"));
+        .register(
+          ENVISAT,
+          operator.address,
+          ENVISAT_LAUNCH,
+          ENVISAT_LAUNCH,
+          1,
+          hashOf("envisat-satcat"),
+        );
 
       const before = await token.balanceOf(fund.address);
 
@@ -281,8 +330,7 @@ describe("OrbitClearEscrow", function () {
     });
 
     it("no se puede cerrar antes del vencimiento", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
       await escrow.connect(relayer).register(ENVISAT, operator.address, now, now, 0, hashOf("x"));
 
@@ -292,8 +340,7 @@ describe("OrbitClearEscrow", function () {
     });
 
     it("el vencimiento ocurre exactamente al pasar el plazo", async function () {
-      const { escrow, relayer, operator, now } =
-        await networkHelpers.loadFixture(deployFixture);
+      const { escrow, relayer, operator, now } = await networkHelpers.loadFixture(deployFixture);
 
       await escrow.connect(relayer).register(ENVISAT, operator.address, now, now, 0, hashOf("x"));
 

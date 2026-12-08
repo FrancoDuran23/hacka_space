@@ -9,11 +9,7 @@ export function generateStaticParams() {
   return [...validPaths].map((path) => ({ path }));
 }
 
-export default async function AccountPage({
-  params,
-}: {
-  params: Promise<{ path: string }>;
-}) {
+export default async function AccountPage({ params }: { params: Promise<{ path: string }> }) {
   const { path } = await params;
   if (!validPaths.has(path)) notFound();
 

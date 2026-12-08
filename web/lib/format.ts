@@ -8,14 +8,6 @@ export function formatUSD(n: number, opts: { sign?: boolean; suffix?: boolean } 
   return `${s}$ ${abs}${suffix ? " USD" : ""}`;
 }
 
-export function compactUSD(n: number): string {
-  const a = Math.abs(n);
-  const s = n < 0 ? "−" : "";
-  if (a >= 1e6) return `${s}$ ${(a / 1e6).toFixed(2).replace(".", ",")}M`;
-  if (a >= 1e3) return `${s}$ ${Math.round(a / 1e3)}K`;
-  return `${s}$ ${Math.round(a)}`;
-}
-
 export function shortHash(h: string | null | undefined, head = 6, tail = 4): string {
   if (!h) return "—";
   return `${h.slice(0, head)}…${h.slice(-tail)}`;
@@ -43,7 +35,10 @@ export function utcDate(t: number): string {
 }
 
 export function initials(name: string): string {
-  const parts = name.replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(Boolean);
+  const parts = name
+    .replace(/[^\p{L}\p{N} ]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
   if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
   return parts
     .slice(0, 3)

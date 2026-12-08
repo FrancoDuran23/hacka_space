@@ -25,7 +25,7 @@ export interface EscrowsFile {
   objects: Omit<DebrisObject, "onChain">[];
 }
 
-export const FUJI_RPC_DEFAULT = "https://api.avax-test.network/ext/bc/C/rpc";
+const FUJI_RPC_DEFAULT = "https://api.avax-test.network/ext/bc/C/rpc";
 export const SNOWTRACE = "https://testnet.snowtrace.io";
 
 export async function loadContractConfig(): Promise<ContractConfig | null> {
@@ -35,7 +35,10 @@ export async function loadContractConfig(): Promise<ContractConfig | null> {
     const raw = await readFile(path.join(process.cwd(), "lib", "contract.json"), "utf8");
     const c = JSON.parse(raw) as Partial<ContractConfig>;
     if (!c.address) return null;
-    const rpcUrl = c.network === "fuji" ? (process.env.FUJI_RPC ?? c.rpcUrl ?? FUJI_RPC_DEFAULT) : (c.rpcUrl ?? FUJI_RPC_DEFAULT);
+    const rpcUrl =
+      c.network === "fuji"
+        ? (process.env.FUJI_RPC ?? c.rpcUrl ?? FUJI_RPC_DEFAULT)
+        : (c.rpcUrl ?? FUJI_RPC_DEFAULT);
     return {
       network: c.network ?? "fuji",
       chainId: c.chainId ?? 43113,
@@ -59,7 +62,14 @@ export async function publicChain(): Promise<PublicChain | null> {
   if (!c?.address || !c.usdc) return null;
   // Never the FUJI_RPC env var: it may carry a provider key.
   const rpcUrl = c.chainId === 43113 ? FUJI_RPC_DEFAULT : "http://127.0.0.1:8545";
-  return { chainId: c.chainId, rpcUrl, explorer: c.explorer, escrow: c.address, usdc: c.usdc, mockUsdc: c.mode === "mock" };
+  return {
+    chainId: c.chainId,
+    rpcUrl,
+    explorer: c.explorer,
+    escrow: c.address,
+    usdc: c.usdc,
+    mockUsdc: c.mode === "mock",
+  };
 }
 
 export async function loadEscrowsFile(): Promise<EscrowsFile> {

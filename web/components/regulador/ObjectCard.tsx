@@ -13,11 +13,7 @@ import { satrecFor, telemetry, tleFields, tleEpochISO } from "@/lib/orbit";
 import { STATUS_COLOR, STATUS_LABEL, statusAt } from "@/lib/status";
 import type { DebrisObject } from "@/lib/types";
 
-const BAND_LABEL = [
-  "Baja · < 600 km",
-  "Media · 600–900 km",
-  "Alta · > 900 km",
-] as const;
+const BAND_LABEL = ["Baja · < 600 km", "Media · 600–900 km", "Alta · > 900 km"] as const;
 
 function safeTelemetry(o: DebrisObject, now: number) {
   try {
@@ -77,36 +73,22 @@ export function ObjectCard({
           <Item label="Depósito" value={formatUSD(o.deposit)} />
           <Item label="Banda" value={BAND_LABEL[o.band]} />
           <Item label="Plazo de retiro" value={utcDate(Date.parse(o.deadline))} />
-          <Item
-            label="Tiempo restante"
-            value={left <= 0 ? "Vencido" : countdown(left)}
-          />
-          {o.massKg > 0 && (
-            <Item
-              label="Masa"
-              value={`${o.massKg.toLocaleString("es-AR")} kg`}
-            />
-          )}
-          {o.settledAt && (
-            <Item label="Liquidado" value={utcDate(Date.parse(o.settledAt))} />
-          )}
+          <Item label="Tiempo restante" value={left <= 0 ? "Vencido" : countdown(left)} />
+          {o.massKg > 0 && <Item label="Masa" value={`${o.massKg.toLocaleString("es-AR")} kg`} />}
+          {o.settledAt && <Item label="Liquidado" value={utcDate(Date.parse(o.settledAt))} />}
         </dl>
         <div className="text-sm">
           {tel ? (
             <p>
               Órbita: {Math.round(tel.altitudeKm).toLocaleString("es-AR")} km ·{" "}
               {tel.speedKms.toFixed(2)} km/s
-              {fields
-                ? ` · inclinación ${fields.inclinationDeg.toFixed(1)}°`
-                : ""}
+              {fields ? ` · inclinación ${fields.inclinationDeg.toFixed(1)}°` : ""}
             </p>
           ) : (
             <p>Órbita: reingresó</p>
           )}
           {epoch && (
-            <p className="text-xs text-muted-foreground">
-              TLE epoch {utcDate(Date.parse(epoch))}
-            </p>
+            <p className="text-xs text-muted-foreground">TLE epoch {utcDate(Date.parse(epoch))}</p>
           )}
         </div>
       </CardContent>
@@ -127,9 +109,7 @@ export function ObjectCard({
         ) : (
           <span className="text-muted-foreground">Simulado</span>
         )}
-        <span className="text-muted-foreground">
-          Riesgo/día {formatUSD(o.riskPerDay)}
-        </span>
+        <span className="text-muted-foreground">Riesgo/día {formatUSD(o.riskPerDay)}</span>
       </CardFooter>
     </Card>
   );

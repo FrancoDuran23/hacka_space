@@ -13,14 +13,24 @@ const FIT = 2.4;
 /** One WebGL context for every card: each card is a scissored View of this canvas. */
 export function CardCanvas() {
   return (
-    <Canvas className="!pointer-events-none !fixed !inset-0 z-20" gl={{ antialias: true, alpha: true }} dpr={[1, 2]}>
+    <Canvas
+      className="!pointer-events-none !fixed !inset-0 z-20"
+      gl={{ antialias: true, alpha: true }}
+      dpr={[1, 2]}
+    >
       <View.Port />
     </Canvas>
   );
 }
 
 /** Same model the console shows for the object (lib/models). */
-export function CardModel({ object, status }: { object: Pick<DebrisObject, "name" | "kind" | "objectId">; status: EscrowStatus }) {
+export function CardModel({
+  object,
+  status,
+}: {
+  object: Pick<DebrisObject, "name" | "kind" | "objectId">;
+  status: EscrowStatus;
+}) {
   return (
     <View className="absolute inset-0">
       <PerspectiveCamera makeDefault position={[0, 0.6, 4.4]} fov={38} />

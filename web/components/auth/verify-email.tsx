@@ -1,25 +1,25 @@
-"use client"
+"use client";
 
-import { getAuthCallbackURL } from "@better-auth-ui/core"
+import { getAuthCallbackURL } from "@better-auth-ui/core";
 
-import { useAuth, useSendVerificationEmail } from "@better-auth-ui/react"
-import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { useAuth, useSendVerificationEmail } from "@better-auth-ui/react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
-import { Button } from "@/components/cuenta-ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/cuenta-ui/card"
-import { FieldDescription } from "@/components/cuenta-ui/field"
-import { Spinner } from "@/components/cuenta-ui/spinner"
-import { cn } from "cn"
-import { OpenEmailButton } from "./open-email-button"
-import { useIsHydrated } from "./use-is-hydrated"
+import { Button } from "@/components/cuenta-ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/cuenta-ui/card";
+import { FieldDescription } from "@/components/cuenta-ui/field";
+import { Spinner } from "@/components/cuenta-ui/spinner";
+import { cn } from "cn";
+import { OpenEmailButton } from "./open-email-button";
+import { useIsHydrated } from "./use-is-hydrated";
 
 export type VerifyEmailProps = {
-  className?: string
-}
+  className?: string;
+};
 
 /** Seconds the resend button stays disabled to prevent spamming the endpoint. */
-const RESEND_COOLDOWN_SECONDS = 60
+const RESEND_COOLDOWN_SECONDS = 60;
 
 /**
  * Render a card prompting the user to verify their email, with a resend button
@@ -34,61 +34,46 @@ const RESEND_COOLDOWN_SECONDS = 60
  * @returns The verify-email card React element
  */
 export function VerifyEmail({ className }: VerifyEmailProps) {
-  const {
-    authClient,
-    basePaths,
-    baseURL,
-    localization,
-    redirectTo,
-    viewPaths,
-    Link
-  } = useAuth()
+  const { authClient, basePaths, baseURL, localization, redirectTo, viewPaths, Link } = useAuth();
 
-  const isHydrated = useIsHydrated()
+  const isHydrated = useIsHydrated();
   const [email, setEmail] = useState(
-    (isHydrated && sessionStorage.getItem("better-auth-ui.verify-email")) || ""
-  )
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS)
+    (isHydrated && sessionStorage.getItem("better-auth-ui.verify-email")) || "",
+  );
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
 
   useEffect(() => {
-    setEmail(sessionStorage.getItem("better-auth-ui.verify-email") ?? "")
-  }, [])
+    setEmail(sessionStorage.getItem("better-auth-ui.verify-email") ?? "");
+  }, []);
 
   useEffect(() => {
-    if (cooldown <= 0 || !email) return
+    if (cooldown <= 0 || !email) return;
 
     const interval = setInterval(() => {
-      setCooldown((current) => (current > 0 ? current - 1 : 0))
-    }, 1000)
+      setCooldown((current) => (current > 0 ? current - 1 : 0));
+    }, 1000);
 
-    return () => clearInterval(interval)
-  }, [cooldown, email])
+    return () => clearInterval(interval);
+  }, [cooldown, email]);
 
-  const { mutate: sendVerificationEmail, isPending } = useSendVerificationEmail(
-    authClient,
-    {
-      onSuccess: () => {
-        toast.success(localization.auth.verificationEmailSent)
-        setCooldown(RESEND_COOLDOWN_SECONDS)
-      }
-    }
-  )
+  const { mutate: sendVerificationEmail, isPending } = useSendVerificationEmail(authClient, {
+    onSuccess: () => {
+      toast.success(localization.auth.verificationEmailSent);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+    },
+  });
 
-  const isCoolingDown = cooldown > 0
+  const isCoolingDown = cooldown > 0;
 
   return (
     <Card className={cn("w-full max-w-sm", className)}>
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">
-          {localization.auth.verifyEmail}
-        </CardTitle>
+        <CardTitle className="text-xl font-semibold">{localization.auth.verifyEmail}</CardTitle>
       </CardHeader>
 
       <CardContent>
         <div className="flex flex-col gap-4">
-          <FieldDescription>
-            {localization.auth.checkYourEmail}
-          </FieldDescription>
+          <FieldDescription>{localization.auth.checkYourEmail}</FieldDescription>
 
           {email && (
             <div className="flex flex-col gap-3">
@@ -101,17 +86,14 @@ export function VerifyEmail({ className }: VerifyEmailProps) {
                 onClick={() =>
                   sendVerificationEmail({
                     email,
-                    callbackURL: getAuthCallbackURL(baseURL, redirectTo)
+                    callbackURL: getAuthCallbackURL(baseURL, redirectTo),
                   })
                 }
               >
                 {isPending && <Spinner />}
 
                 {isCoolingDown
-                  ? localization.auth.resendIn.replace(
-                      "{{seconds}}",
-                      String(cooldown)
-                    )
+                  ? localization.auth.resendIn.replace("{{seconds}}", String(cooldown))
                   : localization.auth.resend}
               </Button>
             </div>
@@ -131,5 +113,5 @@ export function VerifyEmail({ className }: VerifyEmailProps) {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

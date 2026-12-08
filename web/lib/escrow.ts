@@ -2,14 +2,33 @@ import "server-only";
 import { Contract, Interface, JsonRpcProvider, Network, formatUnits, type Result } from "ethers";
 import { ORBITCLEAR_ESCROW_ABI, USDC_DECIMALS } from "./abi";
 import { refreshTles } from "./celestrak";
-import { loadContractConfig, loadEscrowsFile, SNOWTRACE, type ContractConfig, type EscrowsFile } from "./config";
-import { CelestrakError, currentTle, rememberOrbital, satcatRecord, storedOrbital } from "./celestrak";
+import {
+  loadContractConfig,
+  loadEscrowsFile,
+  SNOWTRACE,
+  type ContractConfig,
+  type EscrowsFile,
+} from "./config";
+import {
+  CelestrakError,
+  currentTle,
+  rememberOrbital,
+  satcatRecord,
+  storedOrbital,
+} from "./celestrak";
 import { cacheVersion, demoEpoch, reentries, registeredHere } from "./live-store";
 import { db } from "./db";
 import { satelliteRegistrations } from "./db/schema";
 import { OBJECT_KIND } from "./registration";
-import { computeStats, netBalanceAt } from "./status";
-import type { Band, DebrisObject, EscrowSnapshot, EscrowStatus, HistoryItem, HistoryType, Stats } from "./types";
+import { netBalanceAt } from "./status";
+import type {
+  Band,
+  DebrisObject,
+  EscrowSnapshot,
+  EscrowStatus,
+  HistoryItem,
+  HistoryType,
+} from "./types";
 
 const CACHE_MS = 15_000;
 const RPC_TIMEOUT_MS = 9_000;
@@ -22,7 +41,8 @@ const LOG_WINDOWS = 12;
 let cache: { at: number; version: number; snap: EscrowSnapshot } | null = null;
 
 export async function getEscrows(): Promise<EscrowSnapshot> {
-  if (cache && Date.now() - cache.at < CACHE_MS && cache.version === cacheVersion()) return cache.snap;
+  if (cache && Date.now() - cache.at < CACHE_MS && cache.version === cacheVersion())
+    return cache.snap;
   const file = await loadEscrowsFile();
   const cfg = await loadContractConfig();
   let snap: EscrowSnapshot;
@@ -33,9 +53,10 @@ export async function getEscrows(): Promise<EscrowSnapshot> {
       snap = await withTimeout(readChain(cfg, file), RPC_TIMEOUT_MS);
     } catch (e) {
       // A rate-limited refresh keeps the last live ledger instead of flipping the console to demo data.
-      snap = cache && cache.snap.source !== "demo" && cache.snap.contract === cfg.address
-        ? cache.snap
-        : demoSnapshot(file, `fuji unreachable: ${(e as Error).message?.slice(0, 120)}`);
+      snap =
+        cache && cache.snap.source !== "demo" && cache.snap.contract === cfg.address
+          ? cache.snap
+          : demoSnapshot(file, `fuji unreachable: ${(e as Error).message?.slice(0, 120)}`);
     }
   }
   // Swap baked TLEs for the freshest CelesTrak elements, whatever the escrow source. Bounded: if CelesTrak is
@@ -51,16 +72,12 @@ export async function getEscrows(): Promise<EscrowSnapshot> {
   return snap;
 }
 
-export async function getStats(): Promise<Stats> {
-  const snap = await getEscrows();
-  return computeStats(snap.objects, Date.now());
-}
-
 // ───────────────────────────── demo (mock JSON) ─────────────────────────────
 
 type FileObject = EscrowsFile["objects"][number];
 
-const shiftISO = (iso: string | null, ms: number) => (iso ? new Date(Date.parse(iso) + ms).toISOString() : null);
+const shiftISO = (iso: string | null, ms: number) =>
+  iso ? new Date(Date.parse(iso) + ms).toISOString() : null;
 /** Re-base the dataset so the demo always looks "live" relative to today. */
 const demoShift = (file: EscrowsFile) => demoEpoch() - Date.parse(file.snapshotAt);
 
@@ -103,7 +120,13 @@ function applyLocalReentry(obj: DebrisObject) {
     obj.settledAt = r.at;
   }
   if (!obj.history.some((h) => h.txHash.toLowerCase() === r.txHash.toLowerCase())) {
-    obj.history.push({ type: "REFUNDED", at: r.at, amount: r.refund, by: r.operator, txHash: r.txHash });
+    obj.history.push({
+      type: "REFUNDED",
+      at: r.at,
+      amount: r.refund,
+      by: r.operator,
+      txHash: r.txHash,
+    });
   }
 }
 
@@ -133,7 +156,12 @@ async function readChain(cfg: ContractConfig, file: EscrowsFile): Promise<Escrow
 
   // The contract has no enumeration: ask for every object the console tracks.
   const [rows, events] = await Promise.all([
-    Promise.all(file.objects.map(async (o) => ({ o, e: (await c.getFunction("escrowOf")(o.objectId)) as unknown as ChainEscrow }))),
+    Promise.all(
+      file.objects.map(async (o) => ({
+        o,
+        e: (await c.getFunction("escrowOf")(o.objectId)) as unknown as ChainEscrow,
+      })),
+    ),
     contractEvents(cfg, logReader).catch(() => scanned(cfg).byObject()),
   ]);
 
@@ -143,16 +171,25 @@ async function readChain(cfg: ContractConfig, file: EscrowsFile): Promise<Escrow
   const stored = await storedRegistrations(cfg);
   await Promise.all(
     stored.map(async (r) => {
-      if ((events.get(r.norad) ?? []).some((h) => h.txHash.toLowerCase() === r.txHash.toLowerCase())) return;
-      for (const item of await receiptEvents(logReader, r.txHash)) events.set(item.id, [...(events.get(item.id) ?? []), item.h]);
+      if (
+        (events.get(r.norad) ?? []).some((h) => h.txHash.toLowerCase() === r.txHash.toLowerCase())
+      )
+        return;
+      for (const item of await receiptEvents(logReader, r.txHash))
+        events.set(item.id, [...(events.get(item.id) ?? []), item.h]);
     }),
   );
   const listed = new Set(file.objects.map((o) => o.objectId));
-  const extraIds = [...new Set([...events.keys(), ...registeredHere(), ...stored.map((r) => r.norad)])].filter((id) => !listed.has(id));
+  const extraIds = [
+    ...new Set([...events.keys(), ...registeredHere(), ...stored.map((r) => r.norad)]),
+  ].filter((id) => !listed.has(id));
   const extras = (
     await Promise.all(
       extraIds.map(async (id) => {
-        const [e, o] = await Promise.all([c.getFunction("escrowOf")(id) as Promise<ChainEscrow>, chainListedObject(id)]);
+        const [e, o] = await Promise.all([
+          c.getFunction("escrowOf")(id) as Promise<ChainEscrow>,
+          chainListedObject(id),
+        ]);
         return o ? { o, e } : null;
       }),
     )
@@ -165,9 +202,18 @@ async function readChain(cfg: ContractConfig, file: EscrowsFile): Promise<Escrow
     const status = CHAIN_STATUS[Number(e.state)];
     if (!status) return demoObject(o, shift, now);
     registered++;
-    const by: Record<HistoryType, string> = { REGISTERED: o.owner, REENTRY_ATTESTED: "Relayer", REFUNDED: o.owner, FORFEITED: file.fund };
-    const history = (events.get(o.objectId) ?? []).map((h) => ({ ...h, by: by[h.type] })).sort((a, b) => a.at.localeCompare(b.at));
-    const settled = [...history].reverse().find((h) => h.type === "REFUNDED" || h.type === "FORFEITED");
+    const by: Record<HistoryType, string> = {
+      REGISTERED: o.owner,
+      REENTRY_ATTESTED: "Relayer",
+      REFUNDED: o.owner,
+      FORFEITED: file.fund,
+    };
+    const history = (events.get(o.objectId) ?? [])
+      .map((h) => ({ ...h, by: by[h.type] }))
+      .sort((a, b) => a.at.localeCompare(b.at));
+    const settled = [...history]
+      .reverse()
+      .find((h) => h.type === "REFUNDED" || h.type === "FORFEITED");
     const obj: DebrisObject = {
       ...o,
       band: Number(e.band) as Band,
@@ -184,7 +230,8 @@ async function readChain(cfg: ContractConfig, file: EscrowsFile): Promise<Escrow
     obj.netBalance = netBalanceAt(obj, now);
     return obj;
   });
-  if (registered === 0) throw new Error("none of the tracked objects is registered in the contract");
+  if (registered === 0)
+    throw new Error("none of the tracked objects is registered in the contract");
 
   return {
     source: cfg.chainId === 43113 ? "fuji" : "local",
@@ -216,7 +263,8 @@ function chainListedObject(norad: number): Promise<FileObject | null> {
 }
 
 async function loadChainListedObject(norad: number): Promise<FileObject | null> {
-  let meta: { name: string; owner: string; objectType: string; tle: [string, string] } | null = null;
+  let meta: { name: string; owner: string; objectType: string; tle: [string, string] } | null =
+    null;
   try {
     const [record, tle] = await Promise.all([satcatRecord(norad), currentTle(norad)]);
     if (record && tle) {
@@ -251,9 +299,17 @@ async function loadChainListedObject(norad: number): Promise<FileObject | null> 
   };
 }
 
-async function storedRegistrations(cfg: ContractConfig): Promise<{ norad: number; txHash: string }[]> {
+async function storedRegistrations(
+  cfg: ContractConfig,
+): Promise<{ norad: number; txHash: string }[]> {
   try {
-    const rows = await db.select({ norad: satelliteRegistrations.norad, txHash: satelliteRegistrations.txHash, escrow: satelliteRegistrations.escrow }).from(satelliteRegistrations);
+    const rows = await db
+      .select({
+        norad: satelliteRegistrations.norad,
+        txHash: satelliteRegistrations.txHash,
+        escrow: satelliteRegistrations.escrow,
+      })
+      .from(satelliteRegistrations);
     return rows.filter((r) => r.escrow.toLowerCase() === cfg.address!.toLowerCase());
   } catch {
     return [];
@@ -263,13 +319,17 @@ async function storedRegistrations(cfg: ContractConfig): Promise<{ norad: number
 /** A transaction's escrow events, read from its receipt (immutable once mined, so cached for good). */
 const receiptCache = new Map<string, Promise<{ id: number; h: ChainEvent }[]>>();
 
-function receiptEvents(provider: JsonRpcProvider, txHash: string): Promise<{ id: number; h: ChainEvent }[]> {
+function receiptEvents(
+  provider: JsonRpcProvider,
+  txHash: string,
+): Promise<{ id: number; h: ChainEvent }[]> {
   let pending = receiptCache.get(txHash);
   if (!pending) {
     pending = (async () => {
       const receipt = await provider.getTransactionReceipt(txHash);
       if (!receipt) throw new Error("receipt not mined yet");
-      const at = ((await provider.getBlock(receipt.blockNumber))?.timestamp ?? Date.now() / 1000) * 1000;
+      const at =
+        ((await provider.getBlock(receipt.blockNumber))?.timestamp ?? Date.now() / 1000) * 1000;
       return receipt.logs.flatMap((log) => {
         const parsed = escrowInterface.parseLog({ topics: [...log.topics], data: log.data });
         const item = parsed && toHistory(parsed.name, parsed.args, at, txHash);
@@ -334,7 +394,10 @@ async function indexedEvents(cfg: ContractConfig): Promise<Map<number, ChainEven
   const base = INDEXER[cfg.chainId];
   if (!base || cfg.deployBlock == null) return null;
   const url = `${base}?module=logs&action=getLogs&address=${cfg.address}&fromBlock=${cfg.deployBlock}&toBlock=latest`;
-  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(INDEXER_TIMEOUT_MS) });
+  const res = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(INDEXER_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`indexer responded ${res.status}`);
   const body = (await res.json()) as { message?: string; result?: IndexedLog[] | string };
   if (!Array.isArray(body.result)) {
@@ -344,14 +407,18 @@ async function indexedEvents(cfg: ContractConfig): Promise<Map<number, ChainEven
   const st = scanned(cfg);
   for (const l of body.result) {
     const parsed = escrowInterface.parseLog({ topics: l.topics, data: l.data });
-    const item = parsed && toHistory(parsed.name, parsed.args, Number(l.timeStamp) * 1000, l.transactionHash);
+    const item =
+      parsed && toHistory(parsed.name, parsed.args, Number(l.timeStamp) * 1000, l.transactionHash);
     if (item) st.events.set(`${l.transactionHash}:${Number(l.logIndex)}`, item);
   }
   return st.byObject();
 }
 
 /** Indexer first; if it is down, scan the RPC forward from the deploy block, up to LOG_WINDOWS windows per call. */
-function contractEvents(cfg: ContractConfig, provider: JsonRpcProvider): Promise<Map<number, ChainEvent[]>> {
+function contractEvents(
+  cfg: ContractConfig,
+  provider: JsonRpcProvider,
+): Promise<Map<number, ChainEvent[]>> {
   scanning ??= (async () => {
     const indexed = await indexedEvents(cfg).catch(() => null);
     if (indexed) return indexed;
@@ -368,7 +435,15 @@ function contractEvents(cfg: ContractConfig, provider: JsonRpcProvider): Promise
         if (blk) times.set(b, blk.timestamp * 1000);
       }
       for (const log of logs) {
-        const item = "fragment" in log && log.fragment ? toHistory(log.fragment.name, log.args, times.get(log.blockNumber) ?? Date.now(), log.transactionHash) : null;
+        const item =
+          "fragment" in log && log.fragment
+            ? toHistory(
+                log.fragment.name,
+                log.args,
+                times.get(log.blockNumber) ?? Date.now(),
+                log.transactionHash,
+              )
+            : null;
         if (item) st.events.set(`${log.transactionHash}:${log.index}`, item);
       }
       st.from = from = to + 1;
@@ -378,7 +453,12 @@ function contractEvents(cfg: ContractConfig, provider: JsonRpcProvider): Promise
   return scanning;
 }
 
-function toHistory(name: string, a: Result, at: number, txHash: string): { id: number; h: ChainEvent } | null {
+function toHistory(
+  name: string,
+  a: Result,
+  at: number,
+  txHash: string,
+): { id: number; h: ChainEvent } | null {
   const map: Record<string, () => { type: HistoryType; amount: number; dataHash?: string }> = {
     Registered: () => ({ type: "REGISTERED", amount: usd(a[6]), dataHash: String(a[7]) }),
     ReentryAttested: () => ({ type: "REENTRY_ATTESTED", amount: 0, dataHash: String(a[2]) }),

@@ -16,8 +16,12 @@ export function Header() {
       transition={{ duration: 0.7, delay: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
     >
       <div className="flex items-baseline gap-3">
-        <h1 className="font-pixel text-[24px] leading-none tracking-[0.12em] text-white">ORBITCLEAR</h1>
-        <span className="hidden whitespace-nowrap text-[12.5px] text-dim xl:inline">Deorbit deposit escrow</span>
+        <h1 className="font-pixel text-[24px] leading-none tracking-[0.12em] text-white">
+          ORBITCLEAR
+        </h1>
+        <span className="hidden whitespace-nowrap text-[12.5px] text-dim xl:inline">
+          Deorbit deposit escrow
+        </span>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 text-[12.5px]">
         <Link href="/ranking" className="pointer-events-auto text-dim hover:text-cyan">

@@ -8,7 +8,13 @@ import { computeStats, netBalanceAt, statusAt } from "@/lib/status";
 import { app, useApp, useSimTime, type FeedLine } from "@/lib/store";
 import { RollingUsd, TxHash, Typed } from "./bits";
 
-const DOT: Record<FeedLine["tone"], string> = { ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", info: "bg-cyan", sys: "bg-faint" };
+const DOT: Record<FeedLine["tone"], string> = {
+  ok: "bg-ok",
+  warn: "bg-warn",
+  bad: "bg-bad",
+  info: "bg-cyan",
+  sys: "bg-faint",
+};
 
 /** The console at a glance: what is locked, what is at risk, who deposits, what just happened. */
 export function SidePanel() {
@@ -31,7 +37,8 @@ export function SidePanel() {
       if (st === "EXPIRING") atRisk += o.deposit;
       if (st === "ACTIVE" || st === "EXPIRING") {
         const left = Date.parse(o.deadline) - minute;
-        if (!next || left < next.left) next = { id: o.objectId, name: o.name, left, deposit: o.deposit };
+        if (!next || left < next.left)
+          next = { id: o.objectId, name: o.name, left, deposit: o.deposit };
       }
     }
     let net = 0;
@@ -79,7 +86,8 @@ export function SidePanel() {
           <span className="ml-2 text-[13px] font-normal tracking-normal text-dim">USD</span>
         </div>
         <div className="mt-2 text-[12.5px] text-dim">
-          en {open} {open === 1 ? "escrow abierto" : "escrows abiertos"} · {objects.length} en seguimiento
+          en {open} {open === 1 ? "escrow abierto" : "escrows abiertos"} · {objects.length} en
+          seguimiento
         </div>
       </div>
 
@@ -107,21 +115,39 @@ export function SidePanel() {
             <RollingUsd value={net} ms={1400} sign suffix={false} />
           </span>
         </Row>
-        <Row label="Devuelto a operadoras" hint={`${stats.refunded} ${stats.refunded === 1 ? "reingreso verificado" : "reingresos verificados"}`}>
+        <Row
+          label="Devuelto a operadoras"
+          hint={`${stats.refunded} ${stats.refunded === 1 ? "reingreso verificado" : "reingresos verificados"}`}
+        >
           <RollingUsd value={stats.totalRefunded} ms={1400} suffix={false} />
         </Row>
-        <Row label="Capital decomisado" hint={`${stats.forfeited} ${stats.forfeited === 1 ? "plazo incumplido" : "plazos incumplidos"}`}>
+        <Row
+          label="Capital decomisado"
+          hint={`${stats.forfeited} ${stats.forfeited === 1 ? "plazo incumplido" : "plazos incumplidos"}`}
+        >
           <span>
             <RollingUsd value={stats.totalForfeited} ms={1400} suffix={false} />
           </span>
         </Row>
-        <Row label="Vencen en menos de 24 h" hint={`${stats.expiring} ${stats.expiring === 1 ? "escrow" : "escrows"}`}>
+        <Row
+          label="Vencen en menos de 24 h"
+          hint={`${stats.expiring} ${stats.expiring === 1 ? "escrow" : "escrows"}`}
+        >
           {formatUSD(atRisk, { suffix: false })}
         </Row>
         {next && (
-          <button type="button" className="block w-full cursor-pointer text-left" onClick={() => app.set({ selectedId: next.id, warpTarget: 1 })}>
-            <Row label="Próximo vencimiento" hint={`${next.name} · ${formatUSD(next.deposit, { suffix: false })}`}>
-              <span className="mono text-[14px] tracking-normal text-ink">{countdown(next.left).replace("T−", "")}</span>
+          <button
+            type="button"
+            className="block w-full cursor-pointer text-left"
+            onClick={() => app.set({ selectedId: next.id, warpTarget: 1 })}
+          >
+            <Row
+              label="Próximo vencimiento"
+              hint={`${next.name} · ${formatUSD(next.deposit, { suffix: false })}`}
+            >
+              <span className="mono text-[14px] tracking-normal text-ink">
+                {countdown(next.left).replace("T−", "")}
+              </span>
             </Row>
           </button>
         )}
@@ -131,7 +157,10 @@ export function SidePanel() {
 
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="panel-title">Top operadoras</h2>
-        <Link href="/ranking" className="text-[11.5px] text-cyan underline underline-offset-2 hover:text-white">
+        <Link
+          href="/ranking"
+          className="text-[11.5px] text-cyan underline underline-offset-2 hover:text-white"
+        >
           Ver todos
         </Link>
       </div>
@@ -148,23 +177,37 @@ export function SidePanel() {
 
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="panel-title">Actividad</h2>
-        <Link href="/actividad" className="text-[11.5px] text-cyan underline underline-offset-2 hover:text-white">
+        <Link
+          href="/actividad"
+          className="text-[11.5px] text-cyan underline underline-offset-2 hover:text-white"
+        >
           Ver todas
         </Link>
       </div>
       <ul className="space-y-3">
         {feed.map((l) => (
-          <li key={l.key} className="grid grid-cols-[10px_1fr_auto] items-baseline gap-x-2 text-[12.5px]">
+          <li
+            key={l.key}
+            className="grid grid-cols-[10px_1fr_auto] items-baseline gap-x-2 text-[12.5px]"
+          >
             <span className={`h-[6px] w-[6px] translate-y-[-1px] rounded-full ${DOT[l.tone]}`} />
             <Typed text={l.label} animate={l.live} className="truncate text-ink/90" />
-            {l.amount != null ? <span className="figure text-ink">{formatUSD(l.amount, { suffix: false })}</span> : <span />}
+            {l.amount != null ? (
+              <span className="figure text-ink">{formatUSD(l.amount, { suffix: false })}</span>
+            ) : (
+              <span />
+            )}
             <span />
             <span className="col-span-2 flex items-baseline gap-2 truncate text-[11.5px] text-dim">
               <span className="truncate">{l.target}</span>
               <span className="mono ml-auto shrink-0 text-[10.5px] text-faint">
                 {l.live ? utcClock(l.at) : utcDate(l.at).slice(5)}
               </span>
-              <TxHash hash={l.txHash} href={l.explorerUrl} className="mono shrink-0 text-[10.5px]" />
+              <TxHash
+                hash={l.txHash}
+                href={l.explorerUrl}
+                className="mono shrink-0 text-[10.5px]"
+              />
             </span>
           </li>
         ))}
@@ -173,12 +216,22 @@ export function SidePanel() {
       <div className="hairline my-5" />
       <div className="shrink-0 text-[11px] leading-relaxed text-faint">
         <div>
-          Datos orbitales · <span className={tle?.live ? "text-cyan" : undefined}>CelesTrak GP{tle ? ` · ${tle.live}/${tle.total} TLE en vivo` : " copia fija"}</span>
-          {catalog.length > 0 && <span> · catálogo {catalogGroup}: {catalog.length}</span>} · SGP4
+          Datos orbitales ·{" "}
+          <span className={tle?.live ? "text-cyan" : undefined}>
+            CelesTrak GP{tle ? ` · ${tle.live}/${tle.total} TLE en vivo` : " copia fija"}
+          </span>
+          {catalog.length > 0 && (
+            <span>
+              {" "}
+              · catálogo {catalogGroup}: {catalog.length}
+            </span>
+          )}{" "}
+          · SGP4
         </div>
         {catalog.length > 0 && (
           <div>
-            <span style={{ color: "#5fd4ff" }}>●</span> {kinds.active} activos · <span style={{ color: "#ff8a5c" }}>●</span> {kinds.debris} basura
+            <span style={{ color: "#5fd4ff" }}>●</span> {kinds.active} activos ·{" "}
+            <span style={{ color: "#ff8a5c" }}>●</span> {kinds.debris} basura
             {kinds.out > 0 && (
               <>
                 {" "}
@@ -187,7 +240,14 @@ export function SidePanel() {
             )}
           </div>
         )}
-        <div>Registro · {source === "fuji" ? "Avalanche Fuji" : source === "local" ? "nodo local" : "datos de demo"}</div>
+        <div>
+          Registro ·{" "}
+          {source === "fuji"
+            ? "Avalanche Fuji"
+            : source === "local"
+              ? "nodo local"
+              : "datos de demo"}
+        </div>
       </div>
     </motion.div>
   );
@@ -195,7 +255,12 @@ export function SidePanel() {
 
 function Bar({ n, of, className }: { n: number; of: number; className: string }) {
   if (n === 0) return null;
-  return <div className={`h-full rounded-full transition-[flex-grow] duration-500 ${className}`} style={{ flexGrow: n / of, flexBasis: 0 }} />;
+  return (
+    <div
+      className={`h-full rounded-full transition-[flex-grow] duration-500 ${className}`}
+      style={{ flexGrow: n / of, flexBasis: 0 }}
+    />
+  );
 }
 
 function Count({ n, label, className }: { n: number; label: string; className: string }) {
@@ -207,7 +272,15 @@ function Count({ n, label, className }: { n: number; label: string; className: s
   );
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Row({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <div className="min-w-0">

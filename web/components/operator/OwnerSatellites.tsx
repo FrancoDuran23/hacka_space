@@ -14,7 +14,15 @@ const OPS_LABEL: Record<string, string> = {
 };
 
 /** The operator's satellites from SATCAT that have no escrow yet: one click fills the NORAD. */
-export function OwnerSatellites({ owner, label, onPick }: { owner: string; label: string; onPick: (norad: number) => void }) {
+export function OwnerSatellites({
+  owner,
+  label,
+  onPick,
+}: {
+  owner: string;
+  label: string;
+  onPick: (norad: number) => void;
+}) {
   const [list, setList] = useState<OwnedSatellite[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -31,7 +39,9 @@ export function OwnerSatellites({ owner, label, onPick }: { owner: string; label
 
   const shown = useMemo(() => {
     const q = filter.trim().toUpperCase();
-    return (list ?? []).filter((s) => !q || s.name.toUpperCase().includes(q) || String(s.norad).includes(q));
+    return (list ?? []).filter(
+      (s) => !q || s.name.toUpperCase().includes(q) || String(s.norad).includes(q),
+    );
   }, [list, filter]);
 
   return (
@@ -63,14 +73,22 @@ export function OwnerSatellites({ owner, label, onPick }: { owner: string; label
                   className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-baseline gap-x-3 rounded-[8px] px-3 py-2 text-left text-[12.5px] hover:bg-cyan/10"
                 >
                   <span className="truncate text-ink">{s.name}</span>
-                  <span className={`text-[11px] ${s.ops === "+" || s.ops === "X" ? "text-ok" : "text-faint"}`}>{OPS_LABEL[s.ops] ?? "estado desconocido"}</span>
+                  <span
+                    className={`text-[11px] ${s.ops === "+" || s.ops === "X" ? "text-ok" : "text-faint"}`}
+                  >
+                    {OPS_LABEL[s.ops] ?? "estado desconocido"}
+                  </span>
                   <span className="mono truncate text-[11px] text-dim">
                     NORAD {s.norad} · {s.launchDate} · {s.apogeeKm.toLocaleString("es-AR")} km
                   </span>
                 </button>
               </li>
             ))}
-            {shown.length === 0 && <li className="px-3 py-2 text-[12.5px] text-faint">Ninguno coincide con la búsqueda.</li>}
+            {shown.length === 0 && (
+              <li className="px-3 py-2 text-[12.5px] text-faint">
+                Ninguno coincide con la búsqueda.
+              </li>
+            )}
           </ul>
         </>
       )}

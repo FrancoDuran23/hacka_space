@@ -11,7 +11,11 @@ const MODELS = {
 } as const;
 
 /** Satellite-kit pieces — a detached panel / bus / dish reads as a real fragment. */
-const FRAG_MODELS = ["/assets/modelos-3d/frag-panel.glb", "/assets/modelos-3d/frag-bus.glb", "/assets/modelos-3d/frag-dish.glb"] as const;
+const FRAG_MODELS = [
+  "/assets/modelos-3d/frag-panel.glb",
+  "/assets/modelos-3d/frag-bus.glb",
+  "/assets/modelos-3d/frag-dish.glb",
+] as const;
 
 /** Model closest to the real object: radar sats, comm sats, stages, fragments. */
 export function modelForObject(o: Pick<DebrisObject, "name" | "kind" | "objectId">): string {
@@ -23,6 +27,3 @@ export function modelForObject(o: Pick<DebrisObject, "name" | "kind" | "objectId
   if (/IRIDIUM|COSMOS/.test(n)) return MODELS.tdrs;
   return o.objectId % 2 ? MODELS.landsat : MODELS.acrimsat;
 }
-
-/** Every model, for preloading. */
-export const ALL_MODELS = [...Object.values(MODELS), ...FRAG_MODELS];

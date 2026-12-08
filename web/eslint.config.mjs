@@ -6,34 +6,40 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // Componentes vendored del registry @better-auth-ui (shadcn): usan patrones
-    // de hidratación (sessionStorage, location.search en efectos) que las reglas
-    // nuevas de react-hooks marcan como error.
-    files: ["components/auth/**"],
     rules: {
-      "react-hooks/set-state-in-effect": "off",
-      "react-hooks/preserve-manual-memoization": "off",
+      // `interface X extends Y {}` is the declaration-merging form r3f needs.
+      // Empty object types and empty interfaces with no superclass stay errors.
+      "@typescript-eslint/no-empty-object-type": [
+        "error",
+        { allowInterfaces: "with-single-extends" },
+      ],
     },
   },
   {
-    // Consola 3D (react-three-fiber): muta objetos de three dentro de useFrame,
-    // patrón normal de r3f que las reglas del React Compiler marcan como error.
+    // Vendored auth views read sessionStorage / location.search after hydration.
+    // The initializer cannot do it: the server render has no storage, and reading
+    // it during the client's first render mismatches the server HTML.
+    files: [
+      "components/auth/auth-result.tsx",
+      "components/auth/reset-link-sent.tsx",
+      "components/auth/verify-email.tsx",
+    ],
+    rules: {
+      "react-hooks/set-state-in-effect": "off",
+    },
+  },
+  {
+    // Consola 3D (react-three-fiber): muta objetos de three y estado de módulo
+    // dentro de useFrame. Es el patrón de r3f; reescribirlo para el React Compiler
+    // cambiaría el frame loop.
     files: ["components/scene/**", "components/hud/**", "components/Console.tsx"],
     rules: {
       "react-hooks/immutability": "off",
       "react-hooks/purity": "off",
       "react-hooks/refs": "off",
-      "@typescript-eslint/no-empty-object-type": "off",
     },
   },
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
 ]);
 
 export default eslintConfig;

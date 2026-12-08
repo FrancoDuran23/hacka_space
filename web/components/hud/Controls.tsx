@@ -16,20 +16,37 @@ export function Controls() {
     <motion.div
       className="pointer-events-auto absolute bottom-4 left-4 z-20 flex items-end gap-3"
       initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: 1.1, ease: [0.2, 0.8, 0.2, 1] } }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.6, delay: 1.1, ease: [0.2, 0.8, 0.2, 1] },
+      }}
       exit={{ opacity: 0, y: 30, transition: { duration: 0.25 } }}
     >
       <div className="panel px-4 py-3">
         <div className="label flex items-center gap-2">
           Simulation clock
-          {warping && <span className="blink-soft text-[#c9b8ff]">warp ×{WARP_SPEED.toLocaleString("es-AR")}</span>}
+          {warping && (
+            <span className="blink-soft text-[#c9b8ff]">
+              warp ×{WARP_SPEED.toLocaleString("es-AR")}
+            </span>
+          )}
         </div>
-        <div className={`mono mt-[2px] text-[15px] leading-tight ${warping ? "text-[#c9b8ff]" : "text-ink"}`}>
+        <div
+          className={`mono mt-[2px] text-[15px] leading-tight ${warping ? "text-[#c9b8ff]" : "text-ink"}`}
+        >
           {simTime ? `${utcDate(simTime)} ${utcClock(simTime)}` : "---------- --:--:--"}
         </div>
-        <div className="mt-[2px] text-[11.5px] text-faint">{drifted ? `${(ahead / 3_600_000).toFixed(1)} h ahead of real time` : "Real time, UTC"}</div>
+        <div className="mt-[2px] text-[11.5px] text-faint">
+          {drifted ? `${(ahead / 3_600_000).toFixed(1)} h ahead of real time` : "Real time, UTC"}
+        </div>
       </div>
-      <Button variant="violet" size="lg" onClick={() => app.set({ warpTarget: warping ? 1 : WARP_SPEED })} aria-pressed={warping}>
+      <Button
+        variant="violet"
+        size="lg"
+        onClick={() => app.set({ warpTarget: warping ? 1 : WARP_SPEED })}
+        aria-pressed={warping}
+      >
         {warping ? "Drop out of warp" : "Warp time"}
       </Button>
       {drifted && !warping && (

@@ -34,12 +34,22 @@ const GALAXY_POLE = new THREE.Vector3(0.5, 0.62, -0.6).normalize();
 /** Procedural sky colour for a unit direction: violet/blue fractal clouds + a faint Milky Way band. */
 function skyColor(dir: THREE.Node<"vec3">) {
   const wide = mx_fractal_noise_float(dir.mul(1.6), 4, 2.1, 0.5).mul(0.5).add(0.5);
-  const mid = mx_fractal_noise_float(dir.mul(3.1).add(vec3(11.3, -4.7, 2.9)), 4, 2.0, 0.52).mul(0.5).add(0.5);
-  const fine = mx_fractal_noise_float(dir.mul(8.5).add(vec3(-2.1, 6.4, 9.2)), 4, 2.0, 0.55).mul(0.5).add(0.5);
+  const mid = mx_fractal_noise_float(dir.mul(3.1).add(vec3(11.3, -4.7, 2.9)), 4, 2.0, 0.52)
+    .mul(0.5)
+    .add(0.5);
+  const fine = mx_fractal_noise_float(dir.mul(8.5).add(vec3(-2.1, 6.4, 9.2)), 4, 2.0, 0.55)
+    .mul(0.5)
+    .add(0.5);
 
-  const violet = color("#6a22d6").mul(smoothstep(0.5, 0.95, wide).pow(1.6)).mul(0.2);
-  const blue = color("#0c48c4").mul(smoothstep(0.48, 0.92, mid).pow(1.5)).mul(0.17);
-  const rose = color("#b0268f").mul(smoothstep(0.62, 1.0, wide.mul(mid).mul(2.0)).pow(2.0)).mul(0.07);
+  const violet = color("#6a22d6")
+    .mul(smoothstep(0.5, 0.95, wide).pow(1.6))
+    .mul(0.2);
+  const blue = color("#0c48c4")
+    .mul(smoothstep(0.48, 0.92, mid).pow(1.5))
+    .mul(0.17);
+  const rose = color("#b0268f")
+    .mul(smoothstep(0.62, 1.0, wide.mul(mid).mul(2.0)).pow(2.0))
+    .mul(0.07);
 
   const lat = dot(dir, vec3(GALAXY_POLE.x, GALAXY_POLE.y, GALAXY_POLE.z));
   const band = exp(lat.mul(lat).mul(-22));
@@ -59,10 +69,22 @@ function skyColor(dir: THREE.Node<"vec3">) {
 export function Nebula() {
   const { gl } = useThree();
   const sky = useMemo(() => {
-    const target = new THREE.RenderTarget(2048, 1024, { type: THREE.HalfFloatType, depthBuffer: false });
+    const target = new THREE.RenderTarget(2048, 1024, {
+      type: THREE.HalfFloatType,
+      depthBuffer: false,
+    });
     target.texture.wrapS = THREE.RepeatWrapping;
-    const mat = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false });
-    mat.colorNode = vec4(texture(target.texture, uv()).rgb.mul(U.intro).mul(float(1).sub(U.focus.mul(0.5))), 1);
+    const mat = new THREE.MeshBasicNodeMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+    });
+    mat.colorNode = vec4(
+      texture(target.texture, uv())
+        .rgb.mul(U.intro)
+        .mul(float(1).sub(U.focus.mul(0.5))),
+      1,
+    );
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1200, 48, 24), mat);
     mesh.renderOrder = -20;
     mesh.frustumCulled = false;
@@ -94,7 +116,15 @@ export function Nebula() {
   return <primitive object={sky.mesh} />;
 }
 
-const STAR_TINTS = ["#ffffff", "#ffffff", "#cfe0ff", "#9cc0ff", "#fff0d2", "#ffd0a0", "#c4b0ff"].map((c) => new THREE.Color(c));
+const STAR_TINTS = [
+  "#ffffff",
+  "#ffffff",
+  "#cfe0ff",
+  "#9cc0ff",
+  "#fff0d2",
+  "#ffd0a0",
+  "#c4b0ff",
+].map((c) => new THREE.Color(c));
 
 function gaussian() {
   return Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(2 * Math.PI * Math.random());
@@ -120,13 +150,24 @@ export function Starfield({ count = 10000 }: { count?: number }) {
       const mag = Math.pow(Math.random(), 4.5); // few bright, many faint
       const lum = 0.45 + mag * 3.2;
       tint.set([c.r * lum, c.g * lum, c.b * lum], i * 3);
-      shape.set([0.0011 + mag * 0.0052, Math.random() < 0.26 ? 1.5 + Math.random() * 4 : 0, Math.random() * 6.283], i * 3);
+      shape.set(
+        [
+          0.0011 + mag * 0.0052,
+          Math.random() < 0.26 ? 1.5 + Math.random() * 4 : 0,
+          Math.random() * 6.283,
+        ],
+        i * 3,
+      );
     }
     const aPos = new THREE.InstancedBufferAttribute(pos, 3);
     const aTint = new THREE.InstancedBufferAttribute(tint, 3);
     const aShape = new THREE.InstancedBufferAttribute(shape, 3);
 
-    const mat = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.SpriteNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     mat.sizeAttenuation = false;
     const sh = instancedBufferAttribute(aShape, "vec3") as unknown as THREE.Node<"vec3">;
     const where = instancedBufferAttribute(aPos, "vec3") as unknown as THREE.Node<"vec3">;
@@ -145,8 +186,14 @@ export function Starfield({ count = 10000 }: { count?: number }) {
     const flicker = sh.y.greaterThan(0).select(twinkle, float(1));
     const d = uv().sub(0.5).length().mul(2);
     const disc = exp(d.mul(d).mul(-9)).mul(smoothstep(1.0, 0.5, d));
-    mat.colorNode = vec4((instancedBufferAttribute(aTint, "vec3") as unknown as THREE.Node<"vec3">).mul(flicker), 1);
-    mat.opacityNode = disc.mul(U.intro).mul(float(1).sub(U.focus.mul(0.45))).div(stretch.mul(0.12).add(1));
+    mat.colorNode = vec4(
+      (instancedBufferAttribute(aTint, "vec3") as unknown as THREE.Node<"vec3">).mul(flicker),
+      1,
+    );
+    mat.opacityNode = disc
+      .mul(U.intro)
+      .mul(float(1).sub(U.focus.mul(0.45)))
+      .div(stretch.mul(0.12).add(1));
 
     const s = new THREE.Sprite(mat);
     s.count = count;
@@ -163,7 +210,14 @@ const TAIL = 18;
 /** Every few seconds a meteor streaks across the frame. */
 export function ShootingStars() {
   const { camera } = useThree();
-  const run = useRef({ nextAt: 3 + Math.random() * 4, t0: 0, dur: 1, from: new THREE.Vector3(), vel: new THREE.Vector3(), active: false });
+  const run = useRef({
+    nextAt: 3 + Math.random() * 4,
+    t0: 0,
+    dur: 1,
+    from: new THREE.Vector3(),
+    vel: new THREE.Vector3(),
+    active: false,
+  });
   const { line, alpha } = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TAIL * 3), 3));
@@ -171,7 +225,11 @@ export function ShootingStars() {
     for (let i = 0; i < TAIL; i++) fade[i] = Math.pow(1 - i / (TAIL - 1), 2.2);
     geo.setAttribute("fade", new THREE.BufferAttribute(fade, 1));
     const alpha = uniform(0);
-    const mat = new THREE.LineBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.LineBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     mat.colorNode = vec4(color("#dff6ff").mul(3.5), 1);
     mat.opacityNode = attribute("fade", "float").mul(alpha).mul(U.intro);
     const line = new THREE.Line(geo, mat);
@@ -180,7 +238,15 @@ export function ShootingStars() {
     line.renderOrder = -18;
     return { line, alpha };
   }, []);
-  const tmp = useMemo(() => ({ fwd: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), p: new THREE.Vector3() }), []);
+  const tmp = useMemo(
+    () => ({
+      fwd: new THREE.Vector3(),
+      right: new THREE.Vector3(),
+      up: new THREE.Vector3(),
+      p: new THREE.Vector3(),
+    }),
+    [],
+  );
 
   useFrame(({ clock }) => {
     const r = run.current;
@@ -218,7 +284,7 @@ export function ShootingStars() {
     const tail = 0.14 * envelope; // seconds of travel
     const attr = line.geometry.getAttribute("position") as THREE.BufferAttribute;
     for (let i = 0; i < TAIL; i++) {
-      tmp.p.copy(r.from).addScaledVector(r.vel, (t - r.t0) - (tail * i) / (TAIL - 1));
+      tmp.p.copy(r.from).addScaledVector(r.vel, t - r.t0 - (tail * i) / (TAIL - 1));
       attr.setXYZ(i, tmp.p.x, tmp.p.y, tmp.p.z);
     }
     attr.needsUpdate = true;

@@ -10,7 +10,12 @@ export interface ReentryRecord {
 }
 
 // Survives hot reloads in dev; resets when the server restarts (the chain is the source of truth).
-const g = globalThis as unknown as { __orbitclearReentries?: Map<number, ReentryRecord>; __orbitclearRegistered?: Set<number>; __orbitclearBust?: number; __orbitclearEpoch?: number };
+const g = globalThis as unknown as {
+  __orbitclearReentries?: Map<number, ReentryRecord>;
+  __orbitclearRegistered?: Set<number>;
+  __orbitclearBust?: number;
+  __orbitclearEpoch?: number;
+};
 g.__orbitclearEpoch ??= Date.now();
 g.__orbitclearReentries ??= new Map();
 g.__orbitclearRegistered ??= new Set();

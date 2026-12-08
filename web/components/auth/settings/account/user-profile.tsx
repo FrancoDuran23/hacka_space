@@ -1,31 +1,31 @@
-"use client"
+"use client";
 
 import {
   fieldsWithModelValues,
   getAdditionalFieldDefaultValues,
   getAdditionalFieldSubmitValues,
-  validateStringLength
-} from "@better-auth-ui/core"
-import type { UsernameAuthClient } from "@better-auth-ui/core/plugins/username"
-import { useAuth, useSession, useUpdateUser } from "@better-auth-ui/react"
-import { useEffect, useMemo } from "react"
-import { toast } from "sonner"
+  validateStringLength,
+} from "@better-auth-ui/core";
+import type { UsernameAuthClient } from "@better-auth-ui/core/plugins/username";
+import { useAuth, useSession, useUpdateUser } from "@better-auth-ui/react";
+import { useEffect, useMemo } from "react";
+import { toast } from "sonner";
 
-import { Card, CardContent, CardFooter } from "@/components/cuenta-ui/card"
-import { Field, FieldLabel } from "@/components/cuenta-ui/field"
-import { Input } from "@/components/cuenta-ui/input"
-import { Skeleton } from "@/components/cuenta-ui/skeleton"
-import { cn } from "cn"
+import { Card, CardContent, CardFooter } from "@/components/cuenta-ui/card";
+import { Field, FieldLabel } from "@/components/cuenta-ui/field";
+import { Input } from "@/components/cuenta-ui/input";
+import { Skeleton } from "@/components/cuenta-ui/skeleton";
+import { cn } from "cn";
 import {
   getAuthAdditionalFieldValidators,
   isAuthFormFieldInvalid,
-  useAuthForm
-} from "../../auth-form"
-import { ChangeAvatar } from "./change-avatar"
+  useAuthForm,
+} from "../../auth-form";
+import { ChangeAvatar } from "./change-avatar";
 
 export type UserProfileProps = {
-  className?: string
-}
+  className?: string;
+};
 
 /**
  * Render a profile card that lets the authenticated user view and update their display name, username, and avatar.
@@ -35,52 +35,47 @@ export type UserProfileProps = {
  */
 export function UserProfile({ className }: UserProfileProps) {
   const { additionalFields, authClient, avatar, localization, profile } =
-    useAuth<UsernameAuthClient>()
-  const { data: session } = useSession(authClient)
+    useAuth<UsernameAuthClient>();
+  const { data: session } = useSession(authClient);
 
   const { mutateAsync: updateUser, isPending } = useUpdateUser(authClient, {
-    onSuccess: () => toast.success(localization.settings.profileUpdatedSuccess)
-  })
+    onSuccess: () => toast.success(localization.settings.profileUpdatedSuccess),
+  });
 
   const profileFields = useMemo(
     () => additionalFields?.filter((field) => field.profile !== false) ?? [],
-    [additionalFields]
-  )
+    [additionalFields],
+  );
   const hasProfileFields =
-    profile.name || profileFields.some((field) => field.inputType !== "hidden")
+    profile.name || profileFields.some((field) => field.inputType !== "hidden");
   const form = useAuthForm({
     defaultValues: {
       additionalFields: getAdditionalFieldDefaultValues(profileFields),
-      name: ""
+      name: "",
     },
     onSubmit: async ({ value }) => {
       await updateUser({
         ...(profile.name && { name: value.name }),
-        ...getAdditionalFieldSubmitValues(profileFields, value.additionalFields)
-      })
-    }
-  })
+        ...getAdditionalFieldSubmitValues(profileFields, value.additionalFields),
+      });
+    },
+  });
 
   useEffect(() => {
-    if (!session) return
+    if (!session) return;
     form.reset({
       additionalFields: getAdditionalFieldDefaultValues(
-        fieldsWithModelValues(
-          profileFields,
-          session.user as Record<string, unknown>
-        )
+        fieldsWithModelValues(profileFields, session.user as Record<string, unknown>),
       ),
-      name: session.user.name
-    })
-  }, [form, profileFields, session])
+      name: session.user.name,
+    });
+  }, [form, profileFields, session]);
 
-  if (!avatar.enabled && !hasProfileFields) return null
+  if (!avatar.enabled && !hasProfileFields) return null;
 
   return (
     <div>
-      <h2 className="text-sm font-semibold mb-3">
-        {localization.settings.userProfile}
-      </h2>
+      <h2 className="text-sm font-semibold mb-3">{localization.settings.userProfile}</h2>
 
       <form.AppForm>
         <form.AuthFormRoot>
@@ -95,18 +90,16 @@ export function UserProfile({ className }: UserProfileProps) {
                     onChange: ({ value }) =>
                       validateStringLength(value, {
                         requiredMessage: localization.auth.fieldRequired,
-                        trim: true
-                      })
+                        trim: true,
+                      }),
                   }}
                 >
                   {(field) => {
-                    const isInvalid = isAuthFormFieldInvalid(field.state.meta)
+                    const isInvalid = isAuthFormFieldInvalid(field.state.meta);
 
                     return (
                       <Field data-invalid={isInvalid}>
-                        <FieldLabel htmlFor="name">
-                          {localization.auth.name}
-                        </FieldLabel>
+                        <FieldLabel htmlFor="name">{localization.auth.name}</FieldLabel>
 
                         {session ? (
                           <Input
@@ -117,9 +110,7 @@ export function UserProfile({ className }: UserProfileProps) {
                             disabled={isPending}
                             value={field.state.value}
                             onBlur={field.handleBlur}
-                            onChange={(event) =>
-                              field.handleChange(event.target.value)
-                            }
+                            onChange={(event) => field.handleChange(event.target.value)}
                             aria-invalid={isInvalid}
                           />
                         ) : (
@@ -130,7 +121,7 @@ export function UserProfile({ className }: UserProfileProps) {
 
                         <field.AuthFormFieldError />
                       </Field>
-                    )
+                    );
                   }}
                 </form.AppField>
               )}
@@ -138,14 +129,14 @@ export function UserProfile({ className }: UserProfileProps) {
               {profileFields.map((configuredField) => {
                 if (!session) {
                   if (configuredField.inputType === "hidden") {
-                    return null
+                    return null;
                   }
 
                   return (
                     <Skeleton key={configuredField.name}>
                       <Input className="invisible" />
                     </Skeleton>
-                  )
+                  );
                 }
 
                 return (
@@ -154,7 +145,7 @@ export function UserProfile({ className }: UserProfileProps) {
                     name={`additionalFields.${configuredField.name}`}
                     validators={getAuthAdditionalFieldValidators(
                       configuredField,
-                      localization.auth.fieldRequired
+                      localization.auth.fieldRequired,
                     )}
                   >
                     {(field) => (
@@ -164,16 +155,13 @@ export function UserProfile({ className }: UserProfileProps) {
                       />
                     )}
                   </form.AppField>
-                )
+                );
               })}
             </CardContent>
 
             {hasProfileFields && (
               <CardFooter>
-                <form.AuthFormSubmitButton
-                  size="sm"
-                  disabled={isPending || !session}
-                >
+                <form.AuthFormSubmitButton size="sm" disabled={isPending || !session}>
                   {localization.settings.saveChanges}
                 </form.AuthFormSubmitButton>
               </CardFooter>
@@ -182,5 +170,5 @@ export function UserProfile({ className }: UserProfileProps) {
         </form.AuthFormRoot>
       </form.AppForm>
     </div>
-  )
+  );
 }

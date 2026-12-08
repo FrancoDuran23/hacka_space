@@ -25,20 +25,15 @@ export function EscrowsByOwner({
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">Escrows</h2>
         <p className="text-sm text-muted-foreground">
-          Todos los objetos del snapshot agrupados por operador (
-          {objects.length} en total).
+          Todos los objetos del snapshot agrupados por operador ({objects.length} en total).
         </p>
       </div>
       {owners.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No hay escrows en el snapshot actual.
-        </p>
+        <p className="text-sm text-muted-foreground">No hay escrows en el snapshot actual.</p>
       ) : (
         owners.map((owner) => {
           const list = groups.get(owner)!;
-          const sorted = [...list].sort(
-            (a, b) => Date.parse(a.deadline) - Date.parse(b.deadline),
-          );
+          const sorted = [...list].sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
           return (
             <div key={owner} className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
@@ -49,12 +44,7 @@ export function EscrowsByOwner({
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {sorted.map((o) => (
-                  <EscrowCard
-                    key={o.objectId}
-                    o={o}
-                    now={now}
-                    explorer={explorer}
-                  />
+                  <EscrowCard key={o.objectId} o={o} now={now} explorer={explorer} />
                 ))}
               </div>
             </div>

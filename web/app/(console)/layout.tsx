@@ -6,14 +6,18 @@ import "../globals.css";
 
 export const metadata: Metadata = {
   title: "OrbitClear · Deorbit Deposit Escrow",
-  description: "Garantía de desorbitado verificada con datos públicos, sobre Avalanche. Argentina Space 2026.",
+  description:
+    "Garantía de desorbitado verificada con datos públicos, sobre Avalanche. Argentina Space 2026.",
 };
 
 export const viewport: Viewport = { themeColor: "#02040a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable}`}>
+    <html
+      lang="es"
+      className={`${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable}`}
+    >
       <body>{children}</body>
     </html>
   );
