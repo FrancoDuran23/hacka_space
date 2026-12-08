@@ -18,8 +18,7 @@ declare module "@react-three/fiber" {
   interface ThreeElements extends ThreeToJSXElements<typeof THREE> {}
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-extend(THREE as any);
+extend(THREE as unknown as Record<string, new (...args: never[]) => object>);
 
 const SALTA_LON = -65.41;
 
@@ -38,7 +37,11 @@ function Clock() {
       date.setTime(sim.time);
       const g = gmstAt(date);
       const [lx, ly, lz] = latLonToLocal(-14, SALTA_LON - 112, 1);
-      sun.current = new THREE.Vector3(lx * Math.cos(g) + lz * Math.sin(g), ly, -lx * Math.sin(g) + lz * Math.cos(g)).normalize();
+      sun.current = new THREE.Vector3(
+        lx * Math.cos(g) + lz * Math.sin(g),
+        ly,
+        -lx * Math.sin(g) + lz * Math.cos(g),
+      ).normalize();
     }
     U.sunDir.value.copy(sun.current);
     light.current?.position.copy(sun.current).multiplyScalar(50);
@@ -79,7 +82,12 @@ function Ready() {
 }
 
 export default function Scene() {
-  const forceWebGL = useMemo(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("gl") === "webgl", []);
+  const forceWebGL = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("gl") === "webgl",
+    [],
+  );
   return (
     <Canvas
       className="!absolute inset-0"

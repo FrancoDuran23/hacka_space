@@ -1,5 +1,14 @@
 import * as THREE from "three/webgpu";
-import { abs, exp, float, instancedDynamicBufferAttribute, smoothstep, uniform, uv, vec4 } from "three/tsl";
+import {
+  abs,
+  exp,
+  float,
+  instancedDynamicBufferAttribute,
+  smoothstep,
+  uniform,
+  uv,
+  vec4,
+} from "three/tsl";
 
 /** Scene-wide uniforms, written once per frame by Clock and Rig. */
 export const U = {
@@ -47,7 +56,8 @@ export const STATE_RGB = {
   REFUNDED: new THREE.Color("#38e8ff"),
 } as const;
 
-export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 export type SpriteShape = "glow" | "ring" | "star";
@@ -69,7 +79,10 @@ export interface SpriteBatch {
  * One draw call of N camera-facing sprites driven from CPU buffers.
  * `attenuate: false` keeps a constant on-screen size (size = fraction of the view at distance 1).
  */
-export function createSprites(count: number, opts: { shape: SpriteShape; attenuate: boolean; dimOnFocus?: number }): SpriteBatch {
+export function createSprites(
+  count: number,
+  opts: { shape: SpriteShape; attenuate: boolean; dimOnFocus?: number },
+): SpriteBatch {
   const pos = new Float32Array(count * 3);
   const col = new Float32Array(count * 4);
   const size = new Float32Array(count);
@@ -77,7 +90,11 @@ export function createSprites(count: number, opts: { shape: SpriteShape; attenua
   const aCol = new THREE.InstancedBufferAttribute(col, 4).setUsage(THREE.DynamicDrawUsage);
   const aSize = new THREE.InstancedBufferAttribute(size, 1).setUsage(THREE.DynamicDrawUsage);
 
-  const mat = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const mat = new THREE.SpriteNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
   mat.sizeAttenuation = opts.attenuate;
   mat.positionNode = instancedDynamicBufferAttribute(aPos, "vec3");
   mat.scaleNode = instancedDynamicBufferAttribute(aSize, "float");
@@ -90,7 +107,9 @@ export function createSprites(count: number, opts: { shape: SpriteShape; attenua
     mask = exp(d.mul(d).mul(-7)).mul(smoothstep(1.0, 0.6, d));
   } else {
     // hot core + soft halo
-    mask = exp(d.mul(d).mul(-42)).add(exp(d.mul(d).mul(-5.5)).mul(0.34)).mul(smoothstep(1.0, 0.7, d));
+    mask = exp(d.mul(d).mul(-42))
+      .add(exp(d.mul(d).mul(-5.5)).mul(0.34))
+      .mul(smoothstep(1.0, 0.7, d));
   }
   const dim = float(1).sub(U.focus.mul(opts.dimOnFocus ?? 0));
   mat.colorNode = vec4(c.rgb, 1);

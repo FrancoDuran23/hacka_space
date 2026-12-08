@@ -25,9 +25,14 @@ export function postBurnLine2(l2: string, apogeeKm: number, targetPerigeeKm: num
   const a = (ra + rp) / 2;
   const e = (ra - rp) / (ra + rp);
   const nRevDay = (Math.sqrt(MU / a ** 3) * 86400) / (2 * Math.PI);
-  const ecc = Math.round(e * 1e7).toString().padStart(7, "0").slice(0, 7);
+  const ecc = Math.round(e * 1e7)
+    .toString()
+    .padStart(7, "0")
+    .slice(0, 7);
   const mm = nRevDay.toFixed(8).padStart(11, " ");
-  const body = (l2.slice(0, 26) + ecc + l2.slice(33, 52) + mm + l2.slice(63, 68)).padEnd(68, " ").slice(0, 68);
+  const body = (l2.slice(0, 26) + ecc + l2.slice(33, 52) + mm + l2.slice(63, 68))
+    .padEnd(68, " ")
+    .slice(0, 68);
   return body + tleChecksum(body);
 }
 

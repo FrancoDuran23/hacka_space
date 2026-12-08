@@ -9,7 +9,7 @@ import { color, fract, max, mix, smoothstep, uniform, uv, vec2, vec4 } from "thr
 import { eciScene, periodMinutes, satrecFor } from "@/lib/orbit";
 import { statusAt } from "@/lib/status";
 import { app, sim, useApp } from "@/lib/store";
-import type { DebrisObject, ObjectKind } from "@/lib/types";
+import type { ObjectKind } from "@/lib/types";
 import { modelForObject } from "@/lib/models";
 import { STATE_RGB, U, clamp01, positions } from "./shared";
 
@@ -22,23 +22,48 @@ function useMaterials() {
     const heat = uniform(0);
     const fire = mix(color("#ff3d0a"), color("#ffb45e"), heat);
 
-    const hull = new THREE.MeshStandardNodeMaterial({ color: "#c4cddb", metalness: 0.6, roughness: 0.42 });
+    const hull = new THREE.MeshStandardNodeMaterial({
+      color: "#c4cddb",
+      metalness: 0.6,
+      roughness: 0.42,
+    });
     hull.emissiveNode = tint.mul(0.012).add(fire.mul(heat).mul(2.2));
-    const dark = new THREE.MeshStandardNodeMaterial({ color: "#2a3140", metalness: 0.7, roughness: 0.5 });
+    const dark = new THREE.MeshStandardNodeMaterial({
+      color: "#2a3140",
+      metalness: 0.7,
+      roughness: 0.5,
+    });
     dark.emissiveNode = fire.mul(heat).mul(3);
-    const solar = new THREE.MeshStandardNodeMaterial({ color: "#0a1538", metalness: 0.35, roughness: 0.3, side: THREE.DoubleSide });
+    const solar = new THREE.MeshStandardNodeMaterial({
+      color: "#0a1538",
+      metalness: 0.35,
+      roughness: 0.3,
+      side: THREE.DoubleSide,
+    });
     // photovoltaic cells: faint glowing seams
     const cell = fract(uv().mul(vec2(9, 4)));
     const seam = smoothstep(0.9, 0.97, max(cell.x, cell.y));
     solar.emissiveNode = color("#2f7dff").mul(seam.mul(0.5).add(0.02)).add(fire.mul(heat).mul(2.5));
-    const gold = new THREE.MeshStandardNodeMaterial({ color: "#a8802f", metalness: 0.9, roughness: 0.5 });
+    const gold = new THREE.MeshStandardNodeMaterial({
+      color: "#a8802f",
+      metalness: 0.9,
+      roughness: 0.5,
+    });
     gold.emissiveNode = color("#c79a3c").mul(0.02).add(fire.mul(heat).mul(3.5));
 
-    const wire = new THREE.LineBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const wire = new THREE.LineBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     wire.colorNode = vec4(tint.mul(1.6), 1);
     wire.opacityNode = U.focus.mul(0.42);
 
-    const ring = new THREE.LineBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ring = new THREE.LineBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     const ringAlpha = uniform(1);
     ring.colorNode = vec4(tint.mul(1.9), 1);
     ring.opacityNode = U.focus.mul(ringAlpha).mul(U.intro);
@@ -92,7 +117,12 @@ function loadSpacecraft(url: string): Promise<THREE.Group> {
 /** Simple procedural spacecraft with a holographic wireframe overlay. */
 function buildModel(kind: ObjectKind, m: Mats): THREE.Group {
   const g = new THREE.Group();
-  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, place?: (o: THREE.Mesh) => void, edges = true) => {
+  const add = (
+    geo: THREE.BufferGeometry,
+    mat: THREE.Material,
+    place?: (o: THREE.Mesh) => void,
+    edges = true,
+  ) => {
     const mesh = new THREE.Mesh(geo, mat);
     place?.(mesh);
     g.add(mesh);
@@ -106,25 +136,78 @@ function buildModel(kind: ObjectKind, m: Mats): THREE.Group {
   };
   if (kind === "rocket-body") {
     // spent upper stage: tank, interstage rings, engine bell
-    add(new THREE.CylinderGeometry(0.42, 0.42, 2.3, 14, 1), m.hull, (o) => void (o.rotation.z = Math.PI / 2));
-    add(new THREE.CylinderGeometry(0.445, 0.445, 0.1, 28, 1), m.dark, (o) => (o.rotation.z = Math.PI / 2, void o.position.set(0.72, 0, 0)), false);
-    add(new THREE.CylinderGeometry(0.445, 0.445, 0.1, 28, 1), m.dark, (o) => (o.rotation.z = Math.PI / 2, void o.position.set(-0.55, 0, 0)), false);
-    add(new THREE.SphereGeometry(0.42, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), m.hull, (o) => (o.rotation.z = -Math.PI / 2, void o.position.set(1.15, 0, 0)));
-    add(new THREE.CylinderGeometry(0.16, 0.36, 0.5, 14, 1, true), m.dark, (o) => (o.rotation.z = Math.PI / 2, void o.position.set(-1.4, 0, 0)));
-    add(new THREE.CylinderGeometry(0.1, 0.16, 0.16, 16, 1), m.gold, (o) => (o.rotation.z = Math.PI / 2, void o.position.set(-1.2, 0, 0)), false);
+    add(
+      new THREE.CylinderGeometry(0.42, 0.42, 2.3, 14, 1),
+      m.hull,
+      (o) => void (o.rotation.z = Math.PI / 2),
+    );
+    add(
+      new THREE.CylinderGeometry(0.445, 0.445, 0.1, 28, 1),
+      m.dark,
+      (o) => ((o.rotation.z = Math.PI / 2), void o.position.set(0.72, 0, 0)),
+      false,
+    );
+    add(
+      new THREE.CylinderGeometry(0.445, 0.445, 0.1, 28, 1),
+      m.dark,
+      (o) => ((o.rotation.z = Math.PI / 2), void o.position.set(-0.55, 0, 0)),
+      false,
+    );
+    add(
+      new THREE.SphereGeometry(0.42, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2),
+      m.hull,
+      (o) => ((o.rotation.z = -Math.PI / 2), void o.position.set(1.15, 0, 0)),
+    );
+    add(
+      new THREE.CylinderGeometry(0.16, 0.36, 0.5, 14, 1, true),
+      m.dark,
+      (o) => ((o.rotation.z = Math.PI / 2), void o.position.set(-1.4, 0, 0)),
+    );
+    add(
+      new THREE.CylinderGeometry(0.1, 0.16, 0.16, 16, 1),
+      m.gold,
+      (o) => ((o.rotation.z = Math.PI / 2), void o.position.set(-1.2, 0, 0)),
+      false,
+    );
   } else if (kind === "satellite") {
     add(new THREE.BoxGeometry(0.8, 0.9, 0.8), m.gold);
     for (const side of [-1, 1]) {
-      add(new THREE.BoxGeometry(1.7, 0.03, 0.72), m.solar, (o) => void o.position.set(side * 1.36, 0, 0));
-      add(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8), m.dark, (o) => (o.rotation.z = Math.PI / 2, void o.position.set(side * 0.46, 0, 0)), false);
+      add(
+        new THREE.BoxGeometry(1.7, 0.03, 0.72),
+        m.solar,
+        (o) => void o.position.set(side * 1.36, 0, 0),
+      );
+      add(
+        new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8),
+        m.dark,
+        (o) => ((o.rotation.z = Math.PI / 2), void o.position.set(side * 0.46, 0, 0)),
+        false,
+      );
     }
-    add(new THREE.ConeGeometry(0.34, 0.24, 12, 1, true), m.hull, (o) => (o.rotation.x = Math.PI, void o.position.set(0, 0.6, 0)));
-    add(new THREE.CylinderGeometry(0.014, 0.014, 0.7, 6), m.dark, (o) => void o.position.set(0.22, -0.78, 0.2), false);
+    add(
+      new THREE.ConeGeometry(0.34, 0.24, 12, 1, true),
+      m.hull,
+      (o) => ((o.rotation.x = Math.PI), void o.position.set(0, 0.6, 0)),
+    );
+    add(
+      new THREE.CylinderGeometry(0.014, 0.014, 0.7, 6),
+      m.dark,
+      (o) => void o.position.set(0.22, -0.78, 0.2),
+      false,
+    );
   } else {
     // collision fragment: torn panel and a twisted chunk of structure
     add(new THREE.IcosahedronGeometry(0.5, 0), m.dark, (o) => void o.scale.set(1.2, 0.55, 0.8));
-    add(new THREE.BoxGeometry(1.1, 0.03, 0.6), m.solar, (o) => (o.rotation.set(0.5, 0.3, 0.4), void o.position.set(0.5, 0.2, 0.1)));
-    add(new THREE.TetrahedronGeometry(0.3, 0), m.hull, (o) => void o.position.set(-0.55, -0.15, 0.25));
+    add(
+      new THREE.BoxGeometry(1.1, 0.03, 0.6),
+      m.solar,
+      (o) => (o.rotation.set(0.5, 0.3, 0.4), void o.position.set(0.5, 0.2, 0.1)),
+    );
+    add(
+      new THREE.TetrahedronGeometry(0.3, 0),
+      m.hull,
+      (o) => void o.position.set(-0.55, -0.15, 0.25),
+    );
   }
   return g;
 }
@@ -132,7 +215,9 @@ function buildModel(kind: ObjectKind, m: Mats): THREE.Group {
 /** Detail view: the selected point becomes a 3D model and its full orbit is drawn in its state colour. */
 export function DetailModel() {
   const id = useApp((s) => s.selectedId);
-  const target = useApp((s) => (s.selectedId == null ? null : (s.objects.find((o) => o.objectId === s.selectedId) ?? null)));
+  const target = useApp((s) =>
+    s.selectedId == null ? null : (s.objects.find((o) => o.objectId === s.selectedId) ?? null),
+  );
   const kind = target?.kind ?? null;
   const m = useMaterials();
   const { camera } = useThree();
@@ -175,7 +260,10 @@ export function DetailModel() {
 
   const orbit = useMemo(() => {
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ORBIT_POINTS + 1) * 3), 3));
+    geo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array((ORBIT_POINTS + 1) * 3), 3),
+    );
     const line = new THREE.Line(geo, m.ring);
     line.frustumCulled = false;
     line.visible = false;

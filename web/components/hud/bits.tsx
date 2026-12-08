@@ -5,7 +5,7 @@ import { formatUSD, shortHash } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Number that rolls toward its target value. */
-export function useCountUp(target: number, ms = 900): number {
+function useCountUp(target: number, ms = 900): number {
   const [value, setValue] = useState(0);
   const from = useRef(0);
   const current = useRef(0);
@@ -27,16 +27,32 @@ export function useCountUp(target: number, ms = 900): number {
 }
 
 /** Rolling USD amount as its own leaf, so the animation never re-renders a whole panel. */
-export function RollingUsd({ value, ms, sign, suffix = true }: { value: number; ms?: number; sign?: boolean; suffix?: boolean }) {
+export function RollingUsd({
+  value,
+  ms,
+  sign,
+  suffix = true,
+}: {
+  value: number;
+  ms?: number;
+  sign?: boolean;
+  suffix?: boolean;
+}) {
   return <>{formatUSD(useCountUp(value, ms), { sign, suffix })}</>;
 }
 
-export function Usd({ value, sign, className }: { value: number; sign?: boolean; className?: string }) {
-  return <span className={cn("num whitespace-nowrap", className)}>{formatUSD(value, { sign })}</span>;
-}
-
 /** Types its text out, terminal style. */
-export function Typed({ text, cps = 70, animate = true, className }: { text: string; cps?: number; animate?: boolean; className?: string }) {
+export function Typed({
+  text,
+  cps = 70,
+  animate = true,
+  className,
+}: {
+  text: string;
+  cps?: number;
+  animate?: boolean;
+  className?: string;
+}) {
   const [n, setN] = useState(animate ? 0 : text.length);
   useEffect(() => {
     if (!animate) return;
@@ -59,7 +75,15 @@ export function Typed({ text, cps = 70, animate = true, className }: { text: str
 }
 
 /** Abbreviated transaction hash; links to the explorer only when the transaction really exists on-chain. */
-export function TxHash({ hash, href, className }: { hash: string | null | undefined; href?: string | null; className?: string }) {
+export function TxHash({
+  hash,
+  href,
+  className,
+}: {
+  hash: string | null | undefined;
+  href?: string | null;
+  className?: string;
+}) {
   if (!hash) return null;
   const label = shortHash(hash);
   if (!href) {
@@ -70,20 +94,17 @@ export function TxHash({ hash, href, className }: { hash: string | null | undefi
     );
   }
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={cn("num text-cyan/80 underline decoration-cyan/30 underline-offset-2 hover:text-cyan", className)} title="Ver en Snowtrace (Fuji)">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        "num text-cyan/80 underline decoration-cyan/30 underline-offset-2 hover:text-cyan",
+        className,
+      )}
+      title="Ver en Snowtrace (Fuji)"
+    >
       {label} ↗
     </a>
-  );
-}
-
-export function Section({ title, right, children, className }: { title: string; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={className}>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 className="panel-title">{title}</h2>
-        {right}
-      </div>
-      {children}
-    </section>
   );
 }

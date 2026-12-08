@@ -7,7 +7,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 //       DEMO=1 npm run web:config      (deja el frontend en modo demo)
 
 const NETWORKS: Record<string, { rpcUrl: string; explorer: string | null }> = {
-  fuji: { rpcUrl: "https://api.avax-test.network/ext/bc/C/rpc", explorer: "https://testnet.snowtrace.io" },
+  fuji: {
+    rpcUrl: "https://api.avax-test.network/ext/bc/C/rpc",
+    explorer: "https://testnet.snowtrace.io",
+  },
   local: { rpcUrl: "http://127.0.0.1:8545", explorer: null },
 };
 

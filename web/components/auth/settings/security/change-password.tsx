@@ -1,49 +1,46 @@
-"use client"
+"use client";
 
-import {
-  emailOtpPlugin,
-  type EmailOtpAuthClient
-} from "@better-auth-ui/core/plugins/email-otp"
-import { useRequestPasswordResetOtp } from "@better-auth-ui/react/plugins/email-otp"
+import { emailOtpPlugin, type EmailOtpAuthClient } from "@better-auth-ui/core/plugins/email-otp";
+import { useRequestPasswordResetOtp } from "@better-auth-ui/react/plugins/email-otp";
 
 import {
   getAuthLinkURL,
   getViewURL,
   isPasswordCompromisedError,
   validateMatchingValue,
-  validateStringLength
-} from "@better-auth-ui/core"
+  validateStringLength,
+} from "@better-auth-ui/core";
 import {
   useAuth,
   useChangePassword,
   useFetchOptions,
   useListAccounts,
   useRequestPasswordReset,
-  useSession
-} from "@better-auth-ui/react"
-import { Eye, EyeOff } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
-import { Button } from "@/components/cuenta-ui/button"
-import { Card, CardContent, CardFooter } from "@/components/cuenta-ui/card"
-import { Field, FieldError, FieldLabel } from "@/components/cuenta-ui/field"
-import { Input } from "@/components/cuenta-ui/input"
+  useSession,
+} from "@better-auth-ui/react";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/cuenta-ui/button";
+import { Card, CardContent, CardFooter } from "@/components/cuenta-ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/cuenta-ui/field";
+import { Input } from "@/components/cuenta-ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupInput
-} from "@/components/cuenta-ui/input-group"
-import { Skeleton } from "@/components/cuenta-ui/skeleton"
-import { Spinner } from "@/components/cuenta-ui/spinner"
-import { cn } from "cn"
-import { isAuthFormFieldInvalid, useAuthForm } from "../../auth-form"
-import { OpenEmailButton } from "../../open-email-button"
-import { PasswordStrengthMeter } from "../../password-strength-meter"
+  InputGroupInput,
+} from "@/components/cuenta-ui/input-group";
+import { Skeleton } from "@/components/cuenta-ui/skeleton";
+import { Spinner } from "@/components/cuenta-ui/spinner";
+import { cn } from "cn";
+import { isAuthFormFieldInvalid, useAuthForm } from "../../auth-form";
+import { OpenEmailButton } from "../../open-email-button";
+import { PasswordStrengthMeter } from "../../password-strength-meter";
 
 export type ChangePasswordProps = {
-  className?: string
-}
+  className?: string;
+};
 
 /**
  * Render a card form for changing the authenticated user's password.
@@ -55,17 +52,14 @@ export type ChangePasswordProps = {
  * @returns A JSX element containing the change-password or set-password card
  */
 export function ChangePassword({ className }: ChangePasswordProps) {
-  const { authClient, emailAndPassword, localization } = useAuth()
-  const { data: session } = useSession(authClient)
-  const { data: accounts, isPending: isAccountsPending } =
-    useListAccounts(authClient)
+  const { authClient, emailAndPassword, localization } = useAuth();
+  const { data: session } = useSession(authClient);
+  const { data: accounts, isPending: isAccountsPending } = useListAccounts(authClient);
 
-  const hasCredentialAccount = accounts?.some(
-    (account) => account.providerId === "credential"
-  )
+  const hasCredentialAccount = accounts?.some((account) => account.providerId === "credential");
 
   if (!isAccountsPending && !hasCredentialAccount) {
-    return <SetPassword className={className} />
+    return <SetPassword className={className} />;
   }
 
   return (
@@ -75,88 +69,73 @@ export function ChangePassword({ className }: ChangePasswordProps) {
       localization={localization}
       session={isAccountsPending ? undefined : session}
     />
-  )
+  );
 }
 
 function SetPassword({ className }: { className?: string }) {
-  const {
-    authClient,
-    basePaths,
-    baseURL,
-    localization,
-    navigate,
-    plugins,
-    redirectTo,
-    viewPaths
-  } = useAuth<EmailOtpAuthClient>()
+  const { authClient, basePaths, baseURL, localization, navigate, plugins, redirectTo, viewPaths } =
+    useAuth<EmailOtpAuthClient>();
   const emailOtp = plugins.find(
-    (plugin): plugin is ReturnType<typeof emailOtpPlugin> =>
-      plugin.id === emailOtpPlugin.id
-  )
-  const useOtp = Boolean(emailOtp?.passwordReset)
-  const { data: session } = useSession(authClient)
-  const { fetchOptions, resetFetchOptions } = useFetchOptions()
-  const [sentEmail, setSentEmail] = useState("")
+    (plugin): plugin is ReturnType<typeof emailOtpPlugin> => plugin.id === emailOtpPlugin.id,
+  );
+  const useOtp = Boolean(emailOtp?.passwordReset);
+  const { data: session } = useSession(authClient);
+  const { fetchOptions, resetFetchOptions } = useFetchOptions();
+  const [sentEmail, setSentEmail] = useState("");
 
-  const { mutate: requestPasswordReset, isPending: isLinkPending } =
-    useRequestPasswordReset(authClient, {
+  const { mutate: requestPasswordReset, isPending: isLinkPending } = useRequestPasswordReset(
+    authClient,
+    {
       onError: () => {
-        resetFetchOptions()
+        resetFetchOptions();
       },
       onSuccess: (_data, { email }) => {
-        setSentEmail(email)
-      }
-    })
+        setSentEmail(email);
+      },
+    },
+  );
 
-  const { mutate: requestPasswordResetOtp, isPending: isOtpPending } =
-    useRequestPasswordResetOtp(authClient, {
+  const { mutate: requestPasswordResetOtp, isPending: isOtpPending } = useRequestPasswordResetOtp(
+    authClient,
+    {
       onError: () => resetFetchOptions(),
       onSuccess: (_data, { email }) => {
-        sessionStorage.setItem("better-auth-ui.reset-password-otp", email)
+        sessionStorage.setItem("better-auth-ui.reset-password-otp", email);
         navigate({
           to: getAuthLinkURL(
             getViewURL("", basePaths.auth, viewPaths.auth.resetPassword),
-            redirectTo
-          )
-        })
-      }
-    })
-  const isPending = isLinkPending || isOtpPending
+            redirectTo,
+          ),
+        });
+      },
+    },
+  );
+  const isPending = isLinkPending || isOtpPending;
 
-  const Captcha = plugins.find(
-    (plugin) => plugin.captchaComponent
-  )?.captchaComponent
+  const Captcha = plugins.find((plugin) => plugin.captchaComponent)?.captchaComponent;
 
   const handleSetPassword = () => {
-    if (!session) return
+    if (!session) return;
 
     if (useOtp) {
-      requestPasswordResetOtp({ email: session.user.email, fetchOptions })
-      return
+      requestPasswordResetOtp({ email: session.user.email, fetchOptions });
+      return;
     }
     requestPasswordReset({
       email: session.user.email,
-      redirectTo: getViewURL(
-        baseURL,
-        basePaths.auth,
-        viewPaths.auth.resetPassword
-      ),
-      fetchOptions
-    })
-  }
+      redirectTo: getViewURL(baseURL, basePaths.auth, viewPaths.auth.resetPassword),
+      fetchOptions,
+    });
+  };
 
   return (
     <div>
-      <h2 className="text-sm font-semibold mb-3">
-        {localization.settings.changePassword}
-      </h2>
+      <h2 className="text-sm font-semibold mb-3">{localization.settings.changePassword}</h2>
 
       <Card className={cn(className)}>
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-medium leading-tight">
-              {localization.settings.setPassword}
-            </p>
+            <p className="text-sm font-medium leading-tight">{localization.settings.setPassword}</p>
 
             <p className="text-muted-foreground text-xs mt-0.5">
               {localization.settings.setPasswordDescription}
@@ -166,10 +145,7 @@ function SetPassword({ className }: { className?: string }) {
           {sentEmail ? (
             <div className="flex flex-col gap-3 items-start sm:items-end">
               <p className="text-sm" role="status">
-                {localization.auth.resetLinkSentTo.replace(
-                  "{{email}}",
-                  sentEmail
-                )}
+                {localization.auth.resetLinkSentTo.replace("{{email}}", sentEmail)}
               </p>
 
               <OpenEmailButton email={sentEmail} className="w-auto" />
@@ -185,77 +161,68 @@ function SetPassword({ className }: { className?: string }) {
               >
                 {isPending && <Spinner />}
 
-                {useOtp
-                  ? emailOtp?.localization.sendCode
-                  : localization.auth.sendResetLink}
+                {useOtp ? emailOtp?.localization.sendCode : localization.auth.sendResetLink}
               </Button>
             </div>
           )}
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 function ChangePasswordForm({
   className,
   emailAndPassword,
   localization,
-  session
+  session,
 }: {
-  className?: string
-  emailAndPassword: ReturnType<typeof useAuth>["emailAndPassword"]
-  localization: ReturnType<typeof useAuth>["localization"]
-  session: ReturnType<typeof useSession>["data"]
+  className?: string;
+  emailAndPassword: ReturnType<typeof useAuth>["emailAndPassword"];
+  localization: ReturnType<typeof useAuth>["localization"];
+  session: ReturnType<typeof useSession>["data"];
 }) {
-  const { authClient } = useAuth<EmailOtpAuthClient>()
-  const { mutateAsync: changePassword, isPending } = useChangePassword(
-    authClient,
-    {
-      onError: (error) => {
-        // The haveIBeenPwned plugin rejects on the password itself, so it
-        // belongs against the field rather than in a toast.
-        setIsCompromised(isPasswordCompromisedError(error))
-      },
-      onSuccess: () => {
-        form.reset()
-        toast.success(localization.settings.changePasswordSuccess)
-      }
-    }
-  )
+  const { authClient } = useAuth<EmailOtpAuthClient>();
+  const { mutateAsync: changePassword, isPending } = useChangePassword(authClient, {
+    onError: (error) => {
+      // The haveIBeenPwned plugin rejects on the password itself, so it
+      // belongs against the field rather than in a toast.
+      setIsCompromised(isPasswordCompromisedError(error));
+    },
+    onSuccess: () => {
+      form.reset();
+      toast.success(localization.settings.changePasswordSuccess);
+    },
+  });
 
-  const [isCurrentPasswordVisible, setIsCurrentPasswordVisible] =
-    useState(false)
-  const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false)
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState(false)
+  const [isCurrentPasswordVisible, setIsCurrentPasswordVisible] = useState(false);
+  const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
 
-  const [isCompromised, setIsCompromised] = useState(false)
+  const [isCompromised, setIsCompromised] = useState(false);
 
   const form = useAuthForm({
     defaultValues: {
       confirmPassword: "",
       currentPassword: "",
-      newPassword: ""
+      newPassword: "",
     },
     onSubmit: async ({ value }) => {
       try {
         await changePassword({
           currentPassword: value.currentPassword,
           newPassword: value.newPassword,
-          revokeOtherSessions: true
-        })
+          revokeOtherSessions: true,
+        });
       } catch {
         // The mutation reports the error through its configured handler.
       }
-    }
-  })
+    },
+  });
 
   return (
     <div>
-      <h2 className="text-sm font-semibold mb-3">
-        {localization.settings.changePassword}
-      </h2>
+      <h2 className="text-sm font-semibold mb-3">{localization.settings.changePassword}</h2>
 
       <form.AppForm>
         <form.AuthFormRoot>
@@ -266,14 +233,12 @@ function ChangePasswordForm({
                 validators={{
                   onChange: ({ value }) =>
                     validateStringLength(value, {
-                      requiredMessage: localization.auth.fieldRequired
-                    })
+                      requiredMessage: localization.auth.fieldRequired,
+                    }),
                 }}
               >
                 {(field) => (
-                  <Field
-                    data-invalid={isAuthFormFieldInvalid(field.state.meta)}
-                  >
+                  <Field data-invalid={isAuthFormFieldInvalid(field.state.meta)}>
                     <FieldLabel htmlFor="currentPassword">
                       {localization.settings.currentPassword}
                     </FieldLabel>
@@ -285,17 +250,13 @@ function ChangePasswordForm({
                           name={field.name}
                           type={isCurrentPasswordVisible ? "text" : "password"}
                           autoComplete="current-password"
-                          placeholder={
-                            localization.settings.currentPasswordPlaceholder
-                          }
+                          placeholder={localization.settings.currentPasswordPlaceholder}
                           value={field.state.value}
                           onBlur={field.handleBlur}
                           onChange={(e) => field.handleChange(e.target.value)}
                           disabled={isPending}
                           required
-                          aria-invalid={isAuthFormFieldInvalid(
-                            field.state.meta
-                          )}
+                          aria-invalid={isAuthFormFieldInvalid(field.state.meta)}
                         />
 
                         <InputGroupAddon align="inline-end">
@@ -312,7 +273,7 @@ function ChangePasswordForm({
                                 : localization.auth.showPassword
                             }
                             onClick={() => {
-                              setIsCurrentPasswordVisible((visible) => !visible)
+                              setIsCurrentPasswordVisible((visible) => !visible);
                             }}
                           >
                             {isCurrentPasswordVisible ? <EyeOff /> : <Eye />}
@@ -338,26 +299,23 @@ function ChangePasswordForm({
                       maxLength: emailAndPassword.maxPasswordLength,
                       maxLengthMessage: localization.auth.tooLong.replace(
                         "{{max}}",
-                        String(emailAndPassword.maxPasswordLength)
+                        String(emailAndPassword.maxPasswordLength),
                       ),
                       minLength: emailAndPassword.minPasswordLength,
                       minLengthMessage: localization.auth.tooShort.replace(
                         "{{min}}",
-                        String(emailAndPassword.minPasswordLength)
+                        String(emailAndPassword.minPasswordLength),
                       ),
-                      requiredMessage: localization.auth.fieldRequired
-                    })
+                      requiredMessage: localization.auth.fieldRequired,
+                    }),
                 }}
               >
                 {(field) => {
-                  const isInvalid =
-                    isAuthFormFieldInvalid(field.state.meta) || isCompromised
+                  const isInvalid = isAuthFormFieldInvalid(field.state.meta) || isCompromised;
 
                   return (
                     <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor="newPassword">
-                        {localization.auth.newPassword}
-                      </FieldLabel>
+                      <FieldLabel htmlFor="newPassword">{localization.auth.newPassword}</FieldLabel>
 
                       {session ? (
                         <InputGroup>
@@ -366,14 +324,12 @@ function ChangePasswordForm({
                             name={field.name}
                             type={isNewPasswordVisible ? "text" : "password"}
                             autoComplete="new-password"
-                            placeholder={
-                              localization.auth.newPasswordPlaceholder
-                            }
+                            placeholder={localization.auth.newPasswordPlaceholder}
                             value={field.state.value}
                             onBlur={field.handleBlur}
                             onChange={(e) => {
-                              field.handleChange(e.target.value)
-                              setIsCompromised(false)
+                              field.handleChange(e.target.value);
+                              setIsCompromised(false);
                             }}
                             minLength={emailAndPassword.minPasswordLength}
                             maxLength={emailAndPassword.maxPasswordLength}
@@ -390,9 +346,7 @@ function ChangePasswordForm({
                                   ? localization.auth.hidePassword
                                   : localization.auth.showPassword
                               }
-                              onClick={() =>
-                                setIsNewPasswordVisible((visible) => !visible)
-                              }
+                              onClick={() => setIsNewPasswordVisible((visible) => !visible)}
                             >
                               {isNewPasswordVisible ? <EyeOff /> : <Eye />}
                             </InputGroupButton>
@@ -405,16 +359,14 @@ function ChangePasswordForm({
                       )}
 
                       {isCompromised ? (
-                        <FieldError>
-                          {localization.auth.passwordCompromised}
-                        </FieldError>
+                        <FieldError>{localization.auth.passwordCompromised}</FieldError>
                       ) : (
                         <field.AuthFormFieldError />
                       )}
 
                       <PasswordStrengthMeter password={field.state.value} />
                     </Field>
-                  )
+                  );
                 }}
               </form.AppField>
 
@@ -428,26 +380,24 @@ function ChangePasswordForm({
                         maxLength: emailAndPassword.maxPasswordLength,
                         maxLengthMessage: localization.auth.tooLong.replace(
                           "{{max}}",
-                          String(emailAndPassword.maxPasswordLength)
+                          String(emailAndPassword.maxPasswordLength),
                         ),
                         minLength: emailAndPassword.minPasswordLength,
                         minLengthMessage: localization.auth.tooShort.replace(
                           "{{min}}",
-                          String(emailAndPassword.minPasswordLength)
+                          String(emailAndPassword.minPasswordLength),
                         ),
-                        requiredMessage: localization.auth.fieldRequired
+                        requiredMessage: localization.auth.fieldRequired,
                       }) ??
                       validateMatchingValue(
                         value,
                         fieldApi.form.getFieldValue("newPassword"),
-                        localization.auth.passwordsDoNotMatch
-                      )
+                        localization.auth.passwordsDoNotMatch,
+                      ),
                   }}
                 >
                   {(field) => (
-                    <Field
-                      data-invalid={isAuthFormFieldInvalid(field.state.meta)}
-                    >
+                    <Field data-invalid={isAuthFormFieldInvalid(field.state.meta)}>
                       <FieldLabel htmlFor="confirmPassword">
                         {localization.auth.confirmPassword}
                       </FieldLabel>
@@ -457,13 +407,9 @@ function ChangePasswordForm({
                           <InputGroupInput
                             id="confirmPassword"
                             name={field.name}
-                            type={
-                              isConfirmPasswordVisible ? "text" : "password"
-                            }
+                            type={isConfirmPasswordVisible ? "text" : "password"}
                             autoComplete="new-password"
-                            placeholder={
-                              localization.auth.confirmPasswordPlaceholder
-                            }
+                            placeholder={localization.auth.confirmPasswordPlaceholder}
                             value={field.state.value}
                             onBlur={field.handleBlur}
                             onChange={(e) => field.handleChange(e.target.value)}
@@ -471,9 +417,7 @@ function ChangePasswordForm({
                             maxLength={emailAndPassword.maxPasswordLength}
                             disabled={isPending}
                             required
-                            aria-invalid={isAuthFormFieldInvalid(
-                              field.state.meta
-                            )}
+                            aria-invalid={isAuthFormFieldInvalid(field.state.meta)}
                           />
 
                           <InputGroupAddon align="inline-end">
@@ -484,11 +428,7 @@ function ChangePasswordForm({
                                   ? localization.auth.hidePassword
                                   : localization.auth.showPassword
                               }
-                              onClick={() =>
-                                setIsConfirmPasswordVisible(
-                                  (visible) => !visible
-                                )
-                              }
+                              onClick={() => setIsConfirmPasswordVisible((visible) => !visible)}
                             >
                               {isConfirmPasswordVisible ? <EyeOff /> : <Eye />}
                             </InputGroupButton>
@@ -508,10 +448,7 @@ function ChangePasswordForm({
             </CardContent>
 
             <CardFooter>
-              <form.AuthFormSubmitButton
-                disabled={isPending || !session}
-                size="sm"
-              >
+              <form.AuthFormSubmitButton disabled={isPending || !session} size="sm">
                 {localization.settings.updatePassword}
               </form.AuthFormSubmitButton>
             </CardFooter>
@@ -519,5 +456,5 @@ function ChangePasswordForm({
         </form.AuthFormRoot>
       </form.AppForm>
     </div>
-  )
+  );
 }

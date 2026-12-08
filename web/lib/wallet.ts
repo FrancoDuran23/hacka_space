@@ -1,6 +1,13 @@
 "use client";
 
-import { BrowserProvider, Contract, JsonRpcProvider, Network, toBeHex, type Eip1193Provider } from "ethers";
+import {
+  BrowserProvider,
+  Contract,
+  JsonRpcProvider,
+  Network,
+  toBeHex,
+  type Eip1193Provider,
+} from "ethers";
 import type { Band, PublicChain } from "./types";
 
 const ERC20_ABI = [
@@ -25,12 +32,18 @@ function getEth(): Eip1193Provider | null {
   return e && typeof e.request === "function" ? e : null;
 }
 
-export const hasWallet = () => getEth() !== null;
-
 /** MetaMask sometimes nests the "unknown chain" code (4902) inside a -32603 error. */
 function isUnknownChain(e: unknown): boolean {
-  const err = e as { code?: number; data?: { originalError?: { code?: number } }; message?: string };
-  return err.code === 4902 || err.data?.originalError?.code === 4902 || /unrecognized chain/i.test(err.message ?? "");
+  const err = e as {
+    code?: number;
+    data?: { originalError?: { code?: number } };
+    message?: string;
+  };
+  return (
+    err.code === 4902 ||
+    err.data?.originalError?.code === 4902 ||
+    /unrecognized chain/i.test(err.message ?? "")
+  );
 }
 
 async function ensureChain(eth: Eip1193Provider, chain: PublicChain) {
@@ -118,7 +131,11 @@ export async function approveDeposit(chain: PublicChain, amount: bigint): Promis
 }
 
 /** Testnet only: MockUSDC's mint is open to anyone. */
-export async function mintTestUsdc(chain: PublicChain, to: string, amount: bigint): Promise<string> {
+export async function mintTestUsdc(
+  chain: PublicChain,
+  to: string,
+  amount: bigint,
+): Promise<string> {
   const usdc = new Contract(chain.usdc, ERC20_ABI, await signer(chain));
   const tx = await usdc.getFunction("mint")(to, amount);
   await tx.wait();

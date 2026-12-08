@@ -17,7 +17,7 @@ Node 22 o superior.
 ```bash
 npm install
 npm run compile
-npm test          # 14 tests
+npm test          # 26 tests
 npx hardhat build && npx tsc --noEmit   # typecheck
 ```
 
@@ -27,23 +27,23 @@ npx hardhat build && npx tsc --noEmit   # typecheck
 
 Un solo deploy. Cada NORAD tiene su propio escrow aislado dentro del contrato.
 
-| Función | Quién | Qué hace |
-|---|---|---|
-| `register(noradId, operator, launchedAt, missionEndsAt, band, dataHash)` | relayer | Crea el escrow, calcula `deadline = missionEndsAt + años(band)` (fin de misión declarado, ADR 0004), cobra el depósito con `SafeERC20` |
-| `attestReentry(noradId, decayDate, dataHash)` | relayer | Si `decayDate <= deadline` devuelve al operador; si no, decomisa al fondo |
-| `closeExpired(noradId)` | cualquiera | Plazo vencido sin reingreso → decomisa al fondo. No depende del relayer |
-| `escrowOf(noradId)` / `isExpired(noradId)` / `deadlineFor(missionEndsAt, band)` | vista | Lectura para el relayer y la UI |
+| Función                                                                         | Quién      | Qué hace                                                                                                                               |
+| ------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `register(noradId, operator, launchedAt, missionEndsAt, band, dataHash)`        | relayer    | Crea el escrow, calcula `deadline = missionEndsAt + años(band)` (fin de misión declarado, ADR 0004), cobra el depósito con `SafeERC20` |
+| `attestReentry(noradId, decayDate, dataHash)`                                   | relayer    | Si `decayDate <= deadline` devuelve al operador; si no, decomisa al fondo                                                              |
+| `closeExpired(noradId)`                                                         | cualquiera | Plazo vencido sin reingreso → decomisa al fondo. No depende del relayer                                                                |
+| `escrowOf(noradId)` / `isExpired(noradId)` / `deadlineFor(missionEndsAt, band)` | vista      | Lectura para el relayer y la UI                                                                                                        |
 
 Inmutables: `usdc`, `relayer`, `fund`. Las reglas quedan fijadas en el constructor y no
 hay `owner` que las cambie: es a propósito.
 
 Bandas orbitales (parámetros del constructor, no constantes):
 
-| Banda | Apogeo | Plazo | Depósito (modo mock) |
-|---|---|---|---|
-| 0 | < 600 km | 5 años | 100.000 USDC |
-| 1 | 600–900 km | 10 años | 300.000 USDC |
-| 2 | > 900 km | 25 años | 800.000 USDC |
+| Banda | Apogeo     | Plazo   | Depósito (modo mock) |
+| ----- | ---------- | ------- | -------------------- |
+| 0     | < 600 km   | 5 años  | 100.000 USDC         |
+| 1     | 600–900 km | 10 años | 300.000 USDC         |
+| 2     | > 900 km   | 25 años | 800.000 USDC         |
 
 Montos tomados del rango del paper ESA/UCL 2025 (USD 100.000 a 800.000 por satélite).
 
@@ -64,15 +64,15 @@ Salida: `deployments/fuji.json` con las direcciones, más los links del explorer
 
 Variables de entorno (no hay `.env` versionado; la clave va al keystore):
 
-| Variable | Default | Para qué |
-|---|---|---|
-| `FUJI_PRIVATE_KEY` | — | Cuenta que deploya. **Solo testnet, descartable** |
-| `MODE` | `mock` | `mock` = MockUSDC con montos del paper · `usdc` = USDC real de Circle con montos escalados |
-| `RELAYER_ADDRESS` | cuenta que deploya | Dirección con permiso de acreditar |
-| `FUND_ADDRESS` | cuenta que deploya | Dirección del fondo de remoción |
-| `NETWORK` | `fuji` | Cambia de red para el ensayo en seco |
-| `NORAD` | `27386` | Satélite que procesa el relayer |
-| `OPERATOR_ADDRESS` | relayer | Operador dueño del depósito |
+| Variable           | Default            | Para qué                                                                                   |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------ |
+| `FUJI_PRIVATE_KEY` | —                  | Cuenta que deploya. **Solo testnet, descartable**                                          |
+| `MODE`             | `mock`             | `mock` = MockUSDC con montos del paper · `usdc` = USDC real de Circle con montos escalados |
+| `RELAYER_ADDRESS`  | cuenta que deploya | Dirección con permiso de acreditar                                                         |
+| `FUND_ADDRESS`     | cuenta que deploya | Dirección del fondo de remoción                                                            |
+| `NETWORK`          | `fuji`             | Cambia de red para el ensayo en seco                                                       |
+| `NORAD`            | `27386`            | Satélite que procesa el relayer                                                            |
+| `OPERATOR_ADDRESS` | relayer            | Operador dueño del depósito                                                                |
 
 USDC de Circle en Fuji: `0x5425890298aed601595a70AB815c96711a31Bc65` (6 decimales).
 **Mainnet usa otra dirección.** No compartas la constante entre redes.
@@ -120,12 +120,12 @@ Usa la red simulada `local` (`edr-simulated`) y escribe `deployments/local.json`
 
 Desplegado el 2026-11-12, `MODE=mock`, con el plazo desde el fin de misión declarado (ADR 0004):
 
-| Qué | Dirección |
-|---|---|
+| Qué                | Dirección                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OrbitClearEscrow` | [`0xeE7C5D5C0D7103C220d640EEb7B2788ab27CEf59`](https://explorer-test.avax.network/c-chain/address/0xeE7C5D5C0D7103C220d640EEb7B2788ab27CEf59) |
-| `MockUSDC` | [`0x8fA9BF84D9C89966dd95e85672412eaA2B6C47EC`](https://explorer-test.avax.network/c-chain/address/0x8fA9BF84D9C89966dd95e85672412eaA2B6C47EC) |
-| Relayer | `0xdE2d066e6f1831783C1aC43f865EdE88c0d7b9b0` |
-| Fondo de remoción | `0xdE2d066e6f1831783C1aC43f865EdE88c0d7b9b0` |
+| `MockUSDC`         | [`0x8fA9BF84D9C89966dd95e85672412eaA2B6C47EC`](https://explorer-test.avax.network/c-chain/address/0x8fA9BF84D9C89966dd95e85672412eaA2B6C47EC) |
+| Relayer            | `0xdE2d066e6f1831783C1aC43f865EdE88c0d7b9b0`                                                                                                  |
+| Fondo de remoción  | `0xdE2d066e6f1831783C1aC43f865EdE88c0d7b9b0`                                                                                                  |
 
 El deploy anterior (plazo anclado al lanzamiento, ADR 0001) queda como histórico en
 `deployments/fuji-v1.json`: escrow `0xA5aeCF58Fac272e9E4CC5D473A2767C56019CbB2`.
@@ -136,10 +136,10 @@ desplegado no acepta más registros ni acreditaciones.
 
 ## Los dos casos reales, en cadena
 
-| Caso | Satélite | Fin de misión declarado | Plazo | Transacciones |
-|---|---|---|---|---|
-| Decomiso por vencimiento | **ENVISAT** · NORAD 27386 · 762 km · lanzado 2002-03-01 | 2012-05-09 (ESA da por terminada la misión) | 2022-05-07 | [`register`](https://explorer-test.avax.network/c-chain/tx/0x99a0244f4bd88951dc264affd15ddc6f347dfc92be7fda9b251e694532b5ce4f) → [`closeExpired`](https://explorer-test.avax.network/c-chain/tx/0xdeb93fd2beb87ea0304b22daf90a31dca18d398df80a30c968e332f7f2c7ed75) |
-| Decomiso por reingreso tardío | **THORAD AGENA D DEB** · NORAD 4133 · 209 km · lanzado 1969-09-30, decayó 2026-10-31 | el lanzamiento (etapa de cohete) | 1974-12-31 | [`register`](https://explorer-test.avax.network/c-chain/tx/0xf8740c323efe8099407e11f2f53f999462ce80c75a21109815db3ffc4eba2058) → [`attestReentry`](https://explorer-test.avax.network/c-chain/tx/0xb7f8954c81e8b8bfd942e133b0ba63010edfc1d954acbae91864f8891d2ba59f) |
+| Caso                          | Satélite                                                                             | Fin de misión declarado                     | Plazo      | Transacciones                                                                                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decomiso por vencimiento      | **ENVISAT** · NORAD 27386 · 762 km · lanzado 2002-03-01                              | 2012-05-09 (ESA da por terminada la misión) | 2022-05-07 | [`register`](https://explorer-test.avax.network/c-chain/tx/0x99a0244f4bd88951dc264affd15ddc6f347dfc92be7fda9b251e694532b5ce4f) → [`closeExpired`](https://explorer-test.avax.network/c-chain/tx/0xdeb93fd2beb87ea0304b22daf90a31dca18d398df80a30c968e332f7f2c7ed75)  |
+| Decomiso por reingreso tardío | **THORAD AGENA D DEB** · NORAD 4133 · 209 km · lanzado 1969-09-30, decayó 2026-10-31 | el lanzamiento (etapa de cohete)            | 1974-12-31 | [`register`](https://explorer-test.avax.network/c-chain/tx/0xf8740c323efe8099407e11f2f53f999462ce80c75a21109815db3ffc4eba2058) → [`attestReentry`](https://explorer-test.avax.network/c-chain/tx/0xb7f8954c81e8b8bfd942e133b0ba63010edfc1d954acbae91864f8891d2ba59f) |
 
 El plazo se corre dos días respecto de "10 años exactos" porque el contrato cuenta años de 365 días.
 

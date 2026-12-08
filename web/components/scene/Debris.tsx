@@ -34,7 +34,11 @@ export function DebrisField() {
     const tc = new Float32Array(n * segs * 2 * 4);
     geo.setAttribute("position", new THREE.BufferAttribute(tp, 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute("tint", new THREE.BufferAttribute(tc, 4).setUsage(THREE.DynamicDrawUsage));
-    const mat = new THREE.LineBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.LineBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
     const tint = attribute("tint", "vec4");
     mat.colorNode = vec4(tint.rgb, 1);
     mat.opacityNode = tint.a.mul(U.intro).mul(float(1).sub(U.focus.mul(0.65)));
@@ -42,7 +46,17 @@ export function DebrisField() {
     trails.frustumCulled = false;
     dots.object.renderOrder = 5;
     rings.object.renderOrder = 4;
-    return { n, dots, rings, trails, tp, tc, segs, phase: Float32Array.from({ length: n }, () => Math.random() * 6.283), samples: new Float32Array(n * TRAIL_STEPS * 3) };
+    return {
+      n,
+      dots,
+      rings,
+      trails,
+      tp,
+      tc,
+      segs,
+      phase: Float32Array.from({ length: n }, () => Math.random() * 6.283),
+      samples: new Float32Array(n * TRAIL_STEPS * 3),
+    };
   }, [count]);
 
   useEffect(
@@ -76,7 +90,8 @@ export function DebrisField() {
     const up = (e: PointerEvent) => {
       if (Math.hypot(e.clientX - p.downX, e.clientY - p.downY) > 5) return;
       const s = app.get();
-      if (s.selectedId == null && s.hoveredId != null && s.booted) app.set({ selectedId: s.hoveredId, hoveredId: null, warpTarget: 1 });
+      if (s.selectedId == null && s.hoveredId != null && s.booted)
+        app.set({ selectedId: s.hoveredId, hoveredId: null, warpTarget: 1 });
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
@@ -91,7 +106,15 @@ export function DebrisField() {
     };
   }, [gl]);
 
-  const tmp = useMemo(() => ({ date: new Date(), v: new THREE.Vector3(), ndc: new THREE.Vector3(), toP: new THREE.Vector3() }), []);
+  const tmp = useMemo(
+    () => ({
+      date: new Date(),
+      v: new THREE.Vector3(),
+      ndc: new THREE.Vector3(),
+      toP: new THREE.Vector3(),
+    }),
+    [],
+  );
   const frame = useRef(0);
 
   useFrame(() => {
@@ -124,23 +147,43 @@ export function DebrisField() {
       const rgb = STATE_RGB[st];
 
       // pulse: amber breathes slowly, red strobes
-      const wave = st === "EXPIRING" ? 0.5 + 0.5 * Math.sin(now * 2.6 + phase[i]) : st === "FORFEITED" ? 0.5 + 0.5 * Math.sin(now * 13 + phase[i]) : 1;
-      const gain = (st === "FORFEITED" ? 3.6 : st === "EXPIRING" ? 3.0 : 2.5) * (0.55 + 0.45 * wave) * (hovered ? 1.7 : 1);
+      const wave =
+        st === "EXPIRING"
+          ? 0.5 + 0.5 * Math.sin(now * 2.6 + phase[i])
+          : st === "FORFEITED"
+            ? 0.5 + 0.5 * Math.sin(now * 13 + phase[i])
+            : 1;
+      const gain =
+        (st === "FORFEITED" ? 3.6 : st === "EXPIRING" ? 3.0 : 2.5) *
+        (0.55 + 0.45 * wave) *
+        (hovered ? 1.7 : 1);
       dots.pos.set([pos.x, pos.y, pos.z], i * 3);
       dots.col.set([rgb.r * gain, rgb.g * gain, rgb.b * gain, shown && !selected ? 1 : 0], i * 4);
-      dots.size[i] = (selected ? 0.012 : 0.026) * (st === "EXPIRING" ? 0.85 + 0.3 * wave : 1) * (hovered ? 1.45 : 1);
+      dots.size[i] =
+        (selected ? 0.012 : 0.026) *
+        (st === "EXPIRING" ? 0.85 + 0.3 * wave : 1) *
+        (hovered ? 1.45 : 1);
 
       // expanding alert ring on forfeited escrows
       const k = (now * 0.9 + phase[i]) % 1;
       rings.pos.set([pos.x, pos.y, pos.z], i * 3);
-      rings.col.set([rgb.r * 3, rgb.g * 3, rgb.b * 3, st === "FORFEITED" && shown && !selected ? (1 - k) * (1 - k) : 0], i * 4);
+      rings.col.set(
+        [
+          rgb.r * 3,
+          rgb.g * 3,
+          rgb.b * 3,
+          st === "FORFEITED" && shown && !selected ? (1 - k) * (1 - k) : 0,
+        ],
+        i * 4,
+      );
       rings.size[i] = 0.014 + k * 0.05;
 
       // trail: re-sample a third of the objects per frame (all of them while warping)
       if (warping || (f + i) % 3 === 0) {
         for (let j = 0; j < TRAIL_STEPS; j++) {
           tmp.date.setTime(sim.time - (j / (TRAIL_STEPS - 1)) * TRAIL_MINUTES * 60_000);
-          if (eciScene(rec, tmp.date, tmp.v)) samples.set([tmp.v.x, tmp.v.y, tmp.v.z], (i * TRAIL_STEPS + j) * 3);
+          if (eciScene(rec, tmp.date, tmp.v))
+            samples.set([tmp.v.x, tmp.v.y, tmp.v.z], (i * TRAIL_STEPS + j) * 3);
         }
       }
       const base = i * TRAIL_STEPS * 3;
@@ -202,7 +245,9 @@ export function DebrisField() {
 }
 
 function HoverCard() {
-  const o = useApp((s) => (s.hoveredId == null ? null : (s.objects.find((x) => x.objectId === s.hoveredId) ?? null)));
+  const o = useApp((s) =>
+    s.hoveredId == null ? null : (s.objects.find((x) => x.objectId === s.hoveredId) ?? null),
+  );
   const anchor = useRef<THREE.Group>(null);
   useFrame(() => {
     if (!o || !anchor.current) return;

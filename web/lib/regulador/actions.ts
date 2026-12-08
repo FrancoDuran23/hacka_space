@@ -10,12 +10,7 @@ import { getEscrows } from "@/lib/escrow";
 import { computeStats } from "@/lib/status";
 import { listMyWallets } from "@/lib/wallets/actions";
 
-import type {
-  OperatorSummary,
-  Regulator,
-  RegulatorDashboard,
-  RegulatorResult,
-} from "./types";
+import type { OperatorSummary, Regulator, RegulatorDashboard, RegulatorResult } from "./types";
 
 const REGULATOR_PATH = "/regulador";
 const AGENCY_CODE_RE = /^[A-Z0-9-]{2,20}$/;
@@ -41,19 +36,8 @@ function toRegulator(row: RegulatorRow): Regulator {
 }
 
 async function myRegulatorRow(userId: string): Promise<RegulatorRow | null> {
-  const [row] = await db
-    .select()
-    .from(regulators)
-    .where(eq(regulators.userId, userId))
-    .limit(1);
+  const [row] = await db.select().from(regulators).where(eq(regulators.userId, userId)).limit(1);
   return row ?? null;
-}
-
-export async function getMyRegulator(): Promise<Regulator | null> {
-  const user = await currentUser();
-  if (!user) return null;
-  const row = await myRegulatorRow(user.id);
-  return row ? toRegulator(row) : null;
 }
 
 export async function registerAsRegulator(
@@ -91,9 +75,7 @@ export async function registerAsRegulator(
   }
 
   try {
-    await db
-      .insert(regulators)
-      .values({ userId: user.id, agency: name, agencyCode: code });
+    await db.insert(regulators).values({ userId: user.id, agency: name, agencyCode: code });
   } catch (e) {
     // Carrera contra otro alta: la unique constraint define el mensaje.
     const msg = String(e instanceof Error ? e.message : e);
@@ -107,22 +89,7 @@ export async function registerAsRegulator(
   return { ok: true };
 }
 
-export async function listMyOperators(): Promise<string[]> {
-  const user = await currentUser();
-  if (!user) return [];
-  const regulator = await myRegulatorRow(user.id);
-  if (!regulator) return [];
-  const rows = await db
-    .select({ operator: regulatorOperators.operator })
-    .from(regulatorOperators)
-    .where(eq(regulatorOperators.regulatorId, regulator.id))
-    .orderBy(asc(regulatorOperators.operator));
-  return rows.map((r) => r.operator);
-}
-
-export async function claimOperator(
-  operator: string,
-): Promise<RegulatorResult> {
+export async function claimOperator(operator: string): Promise<RegulatorResult> {
   const user = await currentUser();
   if (!user) return { ok: false, error: "No autenticado" };
   const op = operator.trim();
@@ -148,9 +115,7 @@ export async function claimOperator(
   return { ok: true };
 }
 
-export async function unclaimOperator(
-  operator: string,
-): Promise<RegulatorResult> {
+export async function unclaimOperator(operator: string): Promise<RegulatorResult> {
   const user = await currentUser();
   if (!user) return { ok: false, error: "No autenticado" };
   const op = operator.trim();
@@ -165,10 +130,7 @@ export async function unclaimOperator(
   await db
     .delete(regulatorOperators)
     .where(
-      and(
-        eq(regulatorOperators.regulatorId, regulator.id),
-        eq(regulatorOperators.operator, op),
-      ),
+      and(eq(regulatorOperators.regulatorId, regulator.id), eq(regulatorOperators.operator, op)),
     );
 
   revalidatePath(REGULATOR_PATH);
@@ -180,9 +142,7 @@ export async function availableOperators(): Promise<string[]> {
   if (!user) return [];
   const snap = await getEscrows();
   // Puede incluir operadores ya adjudicados; la UI los marca.
-  return [...new Set(snap.objects.map((o) => o.owner))].sort((a, b) =>
-    a.localeCompare(b),
-  );
+  return [...new Set(snap.objects.map((o) => o.owner))].sort((a, b) => a.localeCompare(b));
 }
 
 export async function regulatorDashboard(): Promise<RegulatorDashboard | null> {

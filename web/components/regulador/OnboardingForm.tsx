@@ -27,10 +27,7 @@ export function OnboardingForm() {
     setBusy(true);
     setError(null);
     try {
-      const res = await registerAsRegulator(
-        agency.trim(),
-        code.trim().toUpperCase(),
-      );
+      const res = await registerAsRegulator(agency.trim(), code.trim().toUpperCase());
       if (!res.ok) {
         setError(res.error);
         return;
@@ -48,9 +45,8 @@ export function OnboardingForm() {
       <CardHeader>
         <CardTitle>Darse de alta como regulador</CardTitle>
         <CardDescription>
-          Tu agencia supervisa operadores: adjudicá los códigos que aparecen en
-          los escrows para ver los satélites, depósitos y plazos de retiro de tu
-          jurisdicción.
+          Tu agencia supervisa operadores: adjudicá los códigos que aparecen en los escrows para ver
+          los satélites, depósitos y plazos de retiro de tu jurisdicción.
         </CardDescription>
       </CardHeader>
       <CardContent>

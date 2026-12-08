@@ -10,13 +10,25 @@ import { BAND_LABEL, KIND_LABEL, deadlineLeft } from "./shared";
 // three.js only runs in the browser
 const CardModel = dynamic(() => import("./CardModel").then((m) => m.CardModel), { ssr: false });
 
-export function SatelliteCards({ objects, now, onOpen, onAdd }: { objects: DebrisObject[]; now: number; onOpen: (id: number) => void; onAdd: () => void }) {
+export function SatelliteCards({
+  objects,
+  now,
+  onOpen,
+  onAdd,
+}: {
+  objects: DebrisObject[];
+  now: number;
+  onOpen: (id: number) => void;
+  onAdd: () => void;
+}) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <h2 className="panel-title">Satélites</h2>
-          <span className="text-[11.5px] text-dim">ordenados por plazo de retiro · click para ver el detalle</span>
+          <span className="text-[11.5px] text-dim">
+            ordenados por plazo de retiro · click para ver el detalle
+          </span>
         </div>
         <Button size="sm" onClick={onAdd}>
           + Dar de alta un satélite
@@ -39,7 +51,11 @@ export function SatelliteCards({ objects, now, onOpen, onAdd }: { objects: Debri
                 <span className="status-chip absolute top-3 left-3" data-status={st}>
                   {STATUS_LABEL[st]}
                 </span>
-                <span className={`absolute top-3 right-3 text-[11px] ${o.onChain ? "text-cyan" : "text-faint"}`}>{o.onChain ? "On-chain" : "Simulado"}</span>
+                <span
+                  className={`absolute top-3 right-3 text-[11px] ${o.onChain ? "text-cyan" : "text-faint"}`}
+                >
+                  {o.onChain ? "On-chain" : "Simulado"}
+                </span>
               </div>
               <div className="px-4 pt-2 pb-4">
                 <div className="truncate text-[15px] font-medium text-white">{o.name}</div>
@@ -49,7 +65,9 @@ export function SatelliteCards({ objects, now, onOpen, onAdd }: { objects: Debri
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
                   <div>
                     <dt className="label">Depósito</dt>
-                    <dd className="figure text-[14px] text-ink">{formatUSD(o.deposit, { suffix: false })}</dd>
+                    <dd className="figure text-[14px] text-ink">
+                      {formatUSD(o.deposit, { suffix: false })}
+                    </dd>
                   </div>
                   <div>
                     <dt className="label">Banda</dt>
@@ -59,7 +77,15 @@ export function SatelliteCards({ objects, now, onOpen, onAdd }: { objects: Debri
                     <dt className="label">Plazo de retiro</dt>
                     <dd className="mono text-ink/90">
                       {utcDate(Date.parse(o.deadline))}{" "}
-                      <span className={st === "EXPIRING" ? "text-warn" : st === "FORFEITED" ? "text-bad" : "text-dim"}>
+                      <span
+                        className={
+                          st === "EXPIRING"
+                            ? "text-warn"
+                            : st === "FORFEITED"
+                              ? "text-bad"
+                              : "text-dim"
+                        }
+                      >
                         · {st === "REFUNDED" ? "reingresó a tiempo" : deadlineLeft(left)}
                       </span>
                     </dd>

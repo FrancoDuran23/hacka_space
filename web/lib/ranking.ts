@@ -33,9 +33,16 @@ export function rankOperators(objects: DebrisObject[], now: number): OperatorRan
       total: 0,
     };
     const st = statusAt(o, now);
-    if (st === "FORFEITED") (r.forfeited += o.deposit), r.forfeitedCount++;
-    else if (st === "REFUNDED") (r.refunded += o.deposit), r.refundedCount++;
-    else (r.locked += o.deposit), r.openCount++;
+    if (st === "FORFEITED") {
+      r.forfeited += o.deposit;
+      r.forfeitedCount++;
+    } else if (st === "REFUNDED") {
+      r.refunded += o.deposit;
+      r.refundedCount++;
+    } else {
+      r.locked += o.deposit;
+      r.openCount++;
+    }
     if (o.onChain) r.onChain++;
     r.total++;
     by.set(o.owner, r);
@@ -44,5 +51,10 @@ export function rankOperators(objects: DebrisObject[], now: number): OperatorRan
     const settled = r.forfeitedCount + r.refundedCount;
     r.compliance = settled ? r.refundedCount / settled : null;
   }
-  return [...by.values()].sort((a, b) => b.forfeited - a.forfeited || b.forfeitedCount - a.forfeitedCount || a.operator.localeCompare(b.operator));
+  return [...by.values()].sort(
+    (a, b) =>
+      b.forfeited - a.forfeited ||
+      b.forfeitedCount - a.forfeitedCount ||
+      a.operator.localeCompare(b.operator),
+  );
 }

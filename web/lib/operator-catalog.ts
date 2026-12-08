@@ -38,19 +38,27 @@ function parseCsv(text: string): Row[] {
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') (field += '"'), i++;
-      else if (ch === '"') quoted = false;
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
       else field += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === ",") record.push(field), (field = "");
-    else if (ch === "\n" || ch === "\r") {
+    else if (ch === ",") {
+      record.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && text[i + 1] === "\n") i++;
       record.push(field);
       if (record.some((f) => f !== "")) records.push(record);
-      (record = []), (field = "");
+      record = [];
+      field = "";
     } else field += ch;
   }
-  if (field || record.length) record.push(field), records.push(record);
+  if (field || record.length) {
+    record.push(field);
+    records.push(record);
+  }
   const [header, ...rest] = records;
   return rest.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
 }
@@ -100,6 +108,19 @@ function satcat(): Promise<Row[]> {
 export async function satellitesOwnedBy(owner: string): Promise<OwnedSatellite[]> {
   const rows = await satcat();
   return rows
-    .filter((r) => r.OWNER === owner && r.OBJECT_TYPE === "PAY" && r.ORBIT_CENTER === "EA" && !r.DECAY_DATE && r.DATA_STATUS_CODE !== "NEA")
-    .map((r) => ({ norad: Number(r.NORAD_CAT_ID), name: r.OBJECT_NAME, launchDate: r.LAUNCH_DATE, apogeeKm: Number(r.APOGEE), ops: r.OPS_STATUS_CODE }));
+    .filter(
+      (r) =>
+        r.OWNER === owner &&
+        r.OBJECT_TYPE === "PAY" &&
+        r.ORBIT_CENTER === "EA" &&
+        !r.DECAY_DATE &&
+        r.DATA_STATUS_CODE !== "NEA",
+    )
+    .map((r) => ({
+      norad: Number(r.NORAD_CAT_ID),
+      name: r.OBJECT_NAME,
+      launchDate: r.LAUNCH_DATE,
+      apogeeKm: Number(r.APOGEE),
+      ops: r.OPS_STATUS_CODE,
+    }));
 }

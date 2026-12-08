@@ -9,7 +9,12 @@ import { computeStats, statusAt } from "@/lib/status";
 import { useRealTime } from "@/lib/store";
 import type { EscrowSnapshot, PublicChain } from "@/lib/types";
 import { getAddress } from "ethers";
-import { createWalletChallenge, listMyWallets, unlinkWallet, verifyAndLinkWallet } from "@/lib/wallets/actions";
+import {
+  createWalletChallenge,
+  listMyWallets,
+  unlinkWallet,
+  verifyAndLinkWallet,
+} from "@/lib/wallets/actions";
 import { connectWallet, signMessage, type WalletState } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { SatelliteDetail } from "./SatelliteDetail";
@@ -44,7 +49,9 @@ export function OperatorDashboard({
   const [walletError, setWalletError] = useState<string | null>(null);
   /** The connected wallet is saved to the signed-in account (verified by signature). */
   const [saved, setSaved] = useState(false);
-  const [myWallets, setMyWallets] = useState<{ id: string; address: string; label: string | null }[]>([]);
+  const [myWallets, setMyWallets] = useState<
+    { id: string; address: string; label: string | null }[]
+  >([]);
   const [connecting, setConnecting] = useState(false);
   const now = useRealTime();
 
@@ -75,7 +82,9 @@ export function OperatorDashboard({
   const mine = useMemo(
     () =>
       snap.objects
-        .filter((o) => o.owner === operator || (o.fromChain && satcat !== null && o.owner === satcat))
+        .filter(
+          (o) => o.owner === operator || (o.fromChain && satcat !== null && o.owner === satcat),
+        )
         .sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline)),
     [snap.objects, operator, satcat],
   );
@@ -88,7 +97,9 @@ export function OperatorDashboard({
   async function loadMyWallets() {
     if (!account) return;
     try {
-      setMyWallets((await listMyWallets()).map((w) => ({ id: w.id, address: w.address, label: w.label })));
+      setMyWallets(
+        (await listMyWallets()).map((w) => ({ id: w.id, address: w.address, label: w.label })),
+      );
     } catch {
       /* session expired: the header already offers to sign in */
     }
@@ -97,12 +108,19 @@ export function OperatorDashboard({
   useEffect(() => {
     if (!account) return;
     listMyWallets()
-      .then((rows) => setMyWallets(rows.map((w) => ({ id: w.id, address: w.address, label: w.label }))))
+      .then((rows) =>
+        setMyWallets(rows.map((w) => ({ id: w.id, address: w.address, label: w.label }))),
+      )
       .catch(() => {});
   }, [account]);
 
   async function unlink(id: string, address: string) {
-    if (!window.confirm(`¿Desvincular ${shortHash(address)} de tu cuenta? Vas a tener que firmar de nuevo para volver a usarla.`)) return;
+    if (
+      !window.confirm(
+        `¿Desvincular ${shortHash(address)} de tu cuenta? Vas a tener que firmar de nuevo para volver a usarla.`,
+      )
+    )
+      return;
     const r = await unlinkWallet(id);
     if (!r.ok) setWalletError(r.error);
     if (wallet && getAddress(wallet.address) === getAddress(address)) setSaved(false);
@@ -141,13 +159,15 @@ export function OperatorDashboard({
     }
   }
 
-
   return (
     <main className="scroll-thin fixed inset-0 overflow-y-auto bg-void">
       <div className="mx-auto max-w-[1320px] px-6 pt-5 pb-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-baseline gap-3">
-            <Link href="/" className="font-pixel text-[24px] leading-none tracking-[0.12em] text-white">
+            <Link
+              href="/"
+              className="font-pixel text-[24px] leading-none tracking-[0.12em] text-white"
+            >
               ORBITCLEAR
             </Link>
             <span className="text-[12.5px] text-dim">Panel del operador</span>
@@ -157,7 +177,11 @@ export function OperatorDashboard({
               Consola orbital
             </Link>
             {account ? (
-              <Link href="/account/account" className="text-dim hover:text-cyan" title="Perfil y seguridad de la cuenta">
+              <Link
+                href="/account/account"
+                className="text-dim hover:text-cyan"
+                title="Perfil y seguridad de la cuenta"
+              >
                 Mi cuenta · <span className="text-ink">{account.name}</span>
               </Link>
             ) : (
@@ -168,25 +192,41 @@ export function OperatorDashboard({
             {wallet ? (
               <span className="flex items-center gap-2">
                 <span className="mono text-ink" title={wallet.address}>
-                  {shortHash(wallet.address)} · {formatUSD(usdcToUsd(wallet.balance), { suffix: false })} {chain?.mockUsdc ? "mUSDC" : "USDC"}
+                  {shortHash(wallet.address)} ·{" "}
+                  {formatUSD(usdcToUsd(wallet.balance), { suffix: false })}{" "}
+                  {chain?.mockUsdc ? "mUSDC" : "USDC"}
                 </span>
                 {saved ? (
                   <span className="text-[11.5px] text-ok">✓ guardada en tu cuenta</span>
                 ) : !account ? (
                   <span className="text-[11.5px] text-faint">iniciá sesión para guardarla</span>
                 ) : (
-                  <button type="button" onClick={() => connect()} className="cursor-pointer text-[11.5px] text-cyan underline underline-offset-2">
+                  <button
+                    type="button"
+                    onClick={() => connect()}
+                    className="cursor-pointer text-[11.5px] text-cyan underline underline-offset-2"
+                  >
                     guardar en mi cuenta
                   </button>
                 )}
               </span>
             ) : null}
             {wallet || myWallets.length > 0 ? (
-              <Button size="sm" onClick={() => connect(true)} disabled={!chain || connecting} title="Elegí otra cuenta en tu wallet y firmá para sumarla">
+              <Button
+                size="sm"
+                onClick={() => connect(true)}
+                disabled={!chain || connecting}
+                title="Elegí otra cuenta en tu wallet y firmá para sumarla"
+              >
                 {connecting ? "Conectando…" : "+ Agregar wallet"}
               </Button>
             ) : (
-              <Button size="sm" onClick={() => connect()} disabled={!chain || connecting} title={chain ? undefined : "No hay contrato configurado"}>
+              <Button
+                size="sm"
+                onClick={() => connect()}
+                disabled={!chain || connecting}
+                title={chain ? undefined : "No hay contrato configurado"}
+              >
                 {connecting ? "Conectando…" : "Conectar wallet"}
               </Button>
             )}
@@ -198,18 +238,28 @@ export function OperatorDashboard({
           <div className="label">Operador</div>
           <h1 className="mt-1 text-[22px] font-medium leading-tight text-white">
             {operator}
-            {mine[0] && <span className="ml-2 text-[13px] font-normal text-dim">{mine[0].country}</span>}
+            {mine[0] && (
+              <span className="ml-2 text-[13px] font-normal text-dim">{mine[0].country}</span>
+            )}
           </h1>
           {account && myWallets.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
               <span className="label">Wallets de tu cuenta</span>
               {myWallets.map((w) => (
-                <span key={w.id} className="flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-[3px]">
+                <span
+                  key={w.id}
+                  className="flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-[3px]"
+                >
                   <span className="mono text-ink" title={w.address}>
                     {shortHash(w.address)}
                   </span>
                   {w.label && <span className="text-faint">{w.label}</span>}
-                  <button type="button" onClick={() => unlink(w.id, w.address)} className="cursor-pointer text-faint hover:text-bad" aria-label={`Desvincular ${w.address}`}>
+                  <button
+                    type="button"
+                    onClick={() => unlink(w.id, w.address)}
+                    className="cursor-pointer text-faint hover:text-bad"
+                    aria-label={`Desvincular ${w.address}`}
+                  >
                     Desvincular
                   </button>
                 </span>
@@ -219,16 +269,34 @@ export function OperatorDashboard({
         </section>
 
         {expiring.length > 0 && (
-          <div role="alert" className="panel mt-5 px-5 py-3 text-[13px] text-warn shadow-[inset_0_0_0_1px_rgb(255_182_39/0.35)]">
-            <span className="font-medium">Plazo de retiro en menos de 24 h:</span> {expiring.map((o) => `${o.name} (${o.objectId})`).join(", ")}. Si no
-            reingresan antes, el depósito pasa al fondo de remoción.
+          <div
+            role="alert"
+            className="panel mt-5 px-5 py-3 text-[13px] text-warn shadow-[inset_0_0_0_1px_rgb(255_182_39/0.35)]"
+          >
+            <span className="font-medium">Plazo de retiro en menos de 24 h:</span>{" "}
+            {expiring.map((o) => `${o.name} (${o.objectId})`).join(", ")}. Si no reingresan antes,
+            el depósito pasa al fondo de remoción.
           </div>
         )}
 
         <section className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Total label="Depósito bloqueado" value={stats.totalLocked} hint={plural(stats.active + stats.expiring, "escrow abierto", "escrows abiertos")} />
-          <Total label="Devuelto al operador" value={stats.totalRefunded} hint={plural(stats.refunded, "reingreso verificado", "reingresos verificados")} tone="text-ok" />
-          <Total label="Decomisado al fondo" value={stats.totalForfeited} hint={plural(stats.forfeited, "plazo vencido", "plazos vencidos")} tone={stats.totalForfeited ? "text-bad" : "text-dim"} />
+          <Total
+            label="Depósito bloqueado"
+            value={stats.totalLocked}
+            hint={plural(stats.active + stats.expiring, "escrow abierto", "escrows abiertos")}
+          />
+          <Total
+            label="Devuelto al operador"
+            value={stats.totalRefunded}
+            hint={plural(stats.refunded, "reingreso verificado", "reingresos verificados")}
+            tone="text-ok"
+          />
+          <Total
+            label="Decomisado al fondo"
+            value={stats.totalForfeited}
+            hint={plural(stats.forfeited, "plazo vencido", "plazos vencidos")}
+            tone={stats.totalForfeited ? "text-bad" : "text-dim"}
+          />
           <div className="panel px-5 py-4">
             <div className="label">Satélites</div>
             <div className="figure mt-1 text-[28px] leading-none text-white">{mine.length}</div>
@@ -239,7 +307,12 @@ export function OperatorDashboard({
         </section>
 
         <div className="mt-6">
-          <SatelliteCards objects={mine} now={t} onOpen={setSelectedId} onAdd={() => (setSelectedId(null), setAdding(true))} />
+          <SatelliteCards
+            objects={mine}
+            now={t}
+            onOpen={setSelectedId}
+            onAdd={() => (setSelectedId(null), setAdding(true))}
+          />
         </div>
       </div>
 
@@ -262,7 +335,11 @@ export function OperatorDashboard({
               aria-label={selected ? `Detalle de ${selected.name}` : "Dar de alta un satélite"}
               className="panel scroll-thin fixed top-4 right-4 bottom-4 z-40 !bg-[rgb(6_10_20/0.94)] w-[min(440px,calc(100vw-2rem))] overflow-y-auto"
               initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0, transition: { duration: 0.4, ease: [0.2, 0.8, 0.2, 1] } }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                transition: { duration: 0.4, ease: [0.2, 0.8, 0.2, 1] },
+              }}
               exit={{ opacity: 0, x: 40, transition: { duration: 0.25 } }}
             >
               {selected ? (
@@ -298,7 +375,17 @@ export function OperatorDashboard({
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function Total({ label, value, hint, tone = "text-white" }: { label: string; value: number; hint: string; tone?: string }) {
+function Total({
+  label,
+  value,
+  hint,
+  tone = "text-white",
+}: {
+  label: string;
+  value: number;
+  hint: string;
+  tone?: string;
+}) {
   return (
     <div className="panel px-5 py-4">
       <div className="label">{label}</div>

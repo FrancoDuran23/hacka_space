@@ -9,11 +9,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { FUJI_CHAIN_ID } from "@/lib/chain";
 import { db } from "@/lib/db";
-import {
-  type WalletChallenge,
-  walletChallenges,
-  wallets,
-} from "@/lib/db/schema";
+import { type WalletChallenge, walletChallenges, wallets } from "@/lib/db/schema";
 
 // Wallets are linked and listed from the operator panel.
 const WALLETS_PATH = "/operador";
@@ -53,11 +49,7 @@ export async function createWalletChallenge(address: string) {
   return { ok: true as const, challengeId: row.id, message };
 }
 
-export async function verifyAndLinkWallet(
-  challengeId: string,
-  signature: string,
-  label?: string,
-) {
+export async function verifyAndLinkWallet(challengeId: string, signature: string, label?: string) {
   const user = await currentUser();
   if (!user) return { ok: false as const, error: "No autenticado" };
 
@@ -112,12 +104,7 @@ export async function verifyAndLinkWallet(
     const [existing] = await db
       .select({ userId: wallets.userId })
       .from(wallets)
-      .where(
-        and(
-          eq(wallets.address, challenge.address),
-          eq(wallets.chainId, FUJI_CHAIN_ID),
-        ),
-      )
+      .where(and(eq(wallets.address, challenge.address), eq(wallets.chainId, FUJI_CHAIN_ID)))
       .limit(1);
     if (existing && existing.userId !== user.id) {
       return {

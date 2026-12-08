@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { parseUnits } from "ethers";
 import { formatUSD } from "@/lib/format";
 import type { DebrisObject, PublicChain } from "@/lib/types";
-import { approveDeposit, bandDeposit, mintTestUsdc, readWallet, type WalletState } from "@/lib/wallet";
+import {
+  approveDeposit,
+  bandDeposit,
+  mintTestUsdc,
+  readWallet,
+  type WalletState,
+} from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { TxHash } from "@/components/hud/bits";
 import { usdcToUsd, walletErrorText } from "./shared";
@@ -55,11 +61,17 @@ export function DepositAction({
     setBusy(kind);
     setMsg(null);
     try {
-      const hash = kind === "mint" ? await mintTestUsdc(chain, wallet.address, needed) : await approveDeposit(chain, needed);
+      const hash =
+        kind === "mint"
+          ? await mintTestUsdc(chain, wallet.address, needed)
+          : await approveDeposit(chain, needed);
       onWallet(await readWallet(chain, wallet.address));
       setMsg({
         tone: "ok",
-        text: kind === "mint" ? `Recibiste ${formatUSD(neededUsd)} en mUSDC de prueba` : `Depósito autorizado: ${formatUSD(neededUsd)}`,
+        text:
+          kind === "mint"
+            ? `Recibiste ${formatUSD(neededUsd)} en mUSDC de prueba`
+            : `Depósito autorizado: ${formatUSD(neededUsd)}`,
         txHash: hash,
       });
     } catch (e) {
@@ -73,12 +85,15 @@ export function DepositAction({
     <section className="mt-5 rounded-[10px] bg-white/[0.035] px-4 py-4">
       <h3 className="panel-title">Pasar a on-chain</h3>
       <p className="mt-1 text-[12.5px] text-dim">
-        Este escrow es simulado. Autorizá al contrato a cobrar el depósito de su banda, <span className="text-ink">{formatUSD(neededUsd)}</span>. Después el
-        relayer registra el satélite con el dato de CelesTrak y cobra el depósito de tu wallet.
+        Este escrow es simulado. Autorizá al contrato a cobrar el depósito de su banda,{" "}
+        <span className="text-ink">{formatUSD(neededUsd)}</span>. Después el relayer registra el
+        satélite con el dato de CelesTrak y cobra el depósito de tu wallet.
       </p>
 
       {!chain ? (
-        <p className="mt-3 text-[12.5px] text-warn">No hay contrato configurado: el panel está en modo demo.</p>
+        <p className="mt-3 text-[12.5px] text-warn">
+          No hay contrato configurado: el panel está en modo demo.
+        </p>
       ) : !wallet ? (
         <Button className="mt-3 w-full" onClick={onConnect} disabled={connecting}>
           {connecting ? "Conectando…" : "Conectar wallet para autorizar"}
@@ -86,20 +101,36 @@ export function DepositAction({
       ) : (
         <>
           <dl className="mt-3 space-y-[7px] text-[12.5px]">
-            <Row label={chain.mockUsdc ? "Saldo mUSDC" : "Saldo USDC"} value={formatUSD(usdcToUsd(wallet.balance))} tone={short ? "text-warn" : "text-ink"} />
-            <Row label="Autorización actual al escrow" value={formatUSD(usdcToUsd(wallet.allowance))} tone={authorized ? "text-ok" : "text-ink"} />
+            <Row
+              label={chain.mockUsdc ? "Saldo mUSDC" : "Saldo USDC"}
+              value={formatUSD(usdcToUsd(wallet.balance))}
+              tone={short ? "text-warn" : "text-ink"}
+            />
+            <Row
+              label="Autorización actual al escrow"
+              value={formatUSD(usdcToUsd(wallet.allowance))}
+              tone={authorized ? "text-ok" : "text-ink"}
+            />
           </dl>
           <div className="mt-3 flex flex-col gap-2">
             {chain.mockUsdc && short && (
               <Button variant="violet" onClick={() => run("mint")} disabled={busy !== null}>
-                {busy === "mint" ? "Minteando…" : `Obtener ${formatUSD(neededUsd, { suffix: false })} mUSDC de prueba`}
+                {busy === "mint"
+                  ? "Minteando…"
+                  : `Obtener ${formatUSD(neededUsd, { suffix: false })} mUSDC de prueba`}
               </Button>
             )}
             <Button onClick={() => run("approve")} disabled={busy !== null || authorized || short}>
-              {busy === "approve" ? "Esperando la firma…" : authorized ? "Depósito autorizado" : `Autorizar depósito de ${formatUSD(neededUsd)}`}
+              {busy === "approve"
+                ? "Esperando la firma…"
+                : authorized
+                  ? "Depósito autorizado"
+                  : `Autorizar depósito de ${formatUSD(neededUsd)}`}
             </Button>
           </div>
-          <p className="mt-2 text-[11.5px] text-faint">La autorización reemplaza a la anterior: no se suma.</p>
+          <p className="mt-2 text-[11.5px] text-faint">
+            La autorización reemplaza a la anterior: no se suma.
+          </p>
         </>
       )}
 

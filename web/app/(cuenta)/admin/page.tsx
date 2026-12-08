@@ -6,12 +6,7 @@ import { GlobalStats } from "@/components/admin/GlobalStats";
 import { HealthChecks } from "@/components/admin/HealthChecks";
 import { OperatorsList } from "@/components/admin/OperatorsList";
 import { RegulatorsList } from "@/components/admin/RegulatorsList";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/cuenta-ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/cuenta-ui/card";
 import { adminOverview, isAdminEmail, runChecks } from "@/lib/admin";
 import { auth } from "@/lib/auth/server";
 
@@ -33,9 +28,8 @@ export default async function AdminPage() {
           <CardHeader>
             <CardTitle>Sin acceso</CardTitle>
             <CardDescription>
-              El panel de administración es solo para administradores. Si
-              tendrías que tener acceso, pedile al equipo que agregue tu email a
-              la variable ADMIN_EMAILS.
+              El panel de administración es solo para administradores. Si tendrías que tener acceso,
+              pedile al equipo que agregue tu email a la variable ADMIN_EMAILS.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -49,12 +43,9 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Panel de administración
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Panel de administración</h1>
         <p className="text-sm text-muted-foreground">
-          {data.user.email} · snapshot {overview.snapshot.source} ·{" "}
-          {overview.snapshot.fetchedAt}
+          {data.user.email} · snapshot {overview.snapshot.source} · {overview.snapshot.fetchedAt}
         </p>
       </header>
 
@@ -62,15 +53,8 @@ export default async function AdminPage() {
       <GlobalStats stats={overview.stats} total={overview.objects.length} />
       <OperatorsList stats={overview.stats} objects={overview.objects} />
       <RegulatorsList regulators={overview.regulators} />
-      <EscrowsByOwner
-        objects={overview.objects}
-        explorer={overview.snapshot.explorer}
-        now={now}
-      />
-      <AccountInfo
-        walletCount={overview.walletCount}
-        contracts={overview.contracts}
-      />
+      <EscrowsByOwner objects={overview.objects} explorer={overview.snapshot.explorer} now={now} />
+      <AccountInfo walletCount={overview.walletCount} contracts={overview.contracts} />
     </main>
   );
 }

@@ -152,7 +152,11 @@ export function Rig() {
       if (st.idle > 2.5) st.theta += dt * 0.012;
     }
     const sp = Math.sin(st.phi);
-    v.globe.set(st.r * sp * Math.sin(st.theta), st.r * Math.cos(st.phi), st.r * sp * Math.cos(st.theta));
+    v.globe.set(
+      st.r * sp * Math.sin(st.theta),
+      st.r * Math.cos(st.phi),
+      st.r * sp * Math.cos(st.theta),
+    );
 
     // ── detail pose (orbiting the target)
     const tp = st.targetId != null ? positions.get(st.targetId) : null;
@@ -186,7 +190,10 @@ export function Rig() {
       v.b.copy(to).normalize();
       v.q.setFromUnitVectors(v.a, v.b);
       v.qi.identity().slerp(v.q, e);
-      cam.position.copy(v.a).applyQuaternion(v.qi).multiplyScalar(ra + (rb - ra) * e);
+      cam.position
+        .copy(v.a)
+        .applyQuaternion(v.qi)
+        .multiplyScalar(ra + (rb - ra) * e);
       v.look.copy(st.fromLook).lerp(st.mode === "detail" ? target : v.b.set(0, 0, 0), e);
     } else {
       cam.position.copy(to);
@@ -194,7 +201,10 @@ export function Rig() {
     }
     st.k = st.mode === "detail" ? e : 1 - e;
 
-    v.up.copy(v.Y).lerp(v.radial, st.k * 0.85).normalize();
+    v.up
+      .copy(v.Y)
+      .lerp(v.radial, st.k * 0.85)
+      .normalize();
     cam.up.copy(v.up);
     cam.lookAt(v.look);
 

@@ -11,16 +11,15 @@ const deployment = JSON.parse(
 );
 const norad = Number(process.env.NORAD ?? "27386");
 const txLink = (hash: string) =>
-  deployment.network === "fuji"
-    ? `https://explorer-test.avax.network/c-chain/tx/${hash}`
-    : hash;
+  deployment.network === "fuji" ? `https://explorer-test.avax.network/c-chain/tx/${hash}` : hash;
 
 const { ethers } = await network.create(deployment.network);
 const escrow = await ethers.getContractAt("OrbitClearEscrow", deployment.escrow);
 
 const current = await escrow.escrowOf(norad);
 if (current.state === 0n) throw new Error(`NORAD ${norad} no esta registrado`);
-if (current.state !== 1n) throw new Error(`NORAD ${norad} ya esta liquidado (state=${current.state})`);
+if (current.state !== 1n)
+  throw new Error(`NORAD ${norad} ya esta liquidado (state=${current.state})`);
 
 const expired = await escrow.isExpired(norad);
 console.log(`NORAD ${norad} | plazo: ${new Date(Number(current.deadline) * 1000).toISOString()}`);

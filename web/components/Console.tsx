@@ -47,9 +47,20 @@ export function Console({ initial }: { initial: EscrowSnapshot }) {
   if (!ready.current) {
     ready.current = true;
     sim.time = Date.now();
-    app.set({ objects: initial.objects, source: initial.source, tle: initial.tle, contract: initial.contract, explorer: initial.explorer, feed: seedFeed(initial) });
+    app.set({
+      objects: initial.objects,
+      source: initial.source,
+      tle: initial.tle,
+      contract: initial.contract,
+      explorer: initial.explorer,
+      feed: seedFeed(initial),
+    });
     if (initial.tle?.live)
-      pushFeed({ tone: "sys", label: "Datos orbitales · CelesTrak GP", target: `${initial.tle.live}/${initial.tle.total} TLE en vivo` });
+      pushFeed({
+        tone: "sys",
+        label: "Datos orbitales · CelesTrak GP",
+        target: `${initial.tle.live}/${initial.tle.total} TLE en vivo`,
+      });
   }
   // ?boot=0 skips the power-on sequence (handy while iterating)
   useEffect(() => {
@@ -57,7 +68,9 @@ export function Console({ initial }: { initial: EscrowSnapshot }) {
   }, []);
 
   const booted = useApp((s) => s.booted);
-  const selected = useApp((s) => (s.selectedId == null ? null : (s.objects.find((o) => o.objectId === s.selectedId) ?? null)));
+  const selected = useApp((s) =>
+    s.selectedId == null ? null : (s.objects.find((o) => o.objectId === s.selectedId) ?? null),
+  );
 
   // live CelesTrak group: the satellite cloud behind the escrows (retried until it lands)
   useEffect(() => {
@@ -68,7 +81,11 @@ export function Console({ initial }: { initial: EscrowSnapshot }) {
         if (!res.ok || !live) return;
         const json = (await res.json()) as CatalogSnapshot;
         app.set({ catalog: json.objects, catalogGroup: json.group });
-        pushFeed({ tone: "sys", label: "Catálogo en vivo · CelesTrak GP", target: `${json.objects.length} objetos ${json.group}` });
+        pushFeed({
+          tone: "sys",
+          label: "Catálogo en vivo · CelesTrak GP",
+          target: `${json.objects.length} objetos ${json.group}`,
+        });
       } catch {
         /* keep the escrow layer only */
       }
@@ -118,8 +135,20 @@ export function Console({ initial }: { initial: EscrowSnapshot }) {
       const was = prev.get(o.objectId);
       const is = next.get(o.objectId);
       if (!was || was === is) continue;
-      if (is === "EXPIRING") pushFeed({ tone: "warn", label: "Vence en menos de 24 h", target: `${o.name} #${o.objectId}`, amount: o.deposit });
-      if (is === "FORFEITED") pushFeed({ tone: "bad", label: "Plazo incumplido · depósito decomisado", target: `${o.name} #${o.objectId} · al fondo de remoción`, amount: o.deposit });
+      if (is === "EXPIRING")
+        pushFeed({
+          tone: "warn",
+          label: "Vence en menos de 24 h",
+          target: `${o.name} #${o.objectId}`,
+          amount: o.deposit,
+        });
+      if (is === "FORFEITED")
+        pushFeed({
+          tone: "bad",
+          label: "Plazo incumplido · depósito decomisado",
+          target: `${o.name} #${o.objectId} · al fondo de remoción`,
+          amount: o.deposit,
+        });
     }
   }, [simTime]);
 
@@ -137,7 +166,12 @@ export function Console({ initial }: { initial: EscrowSnapshot }) {
       <aside className="scroll-thin relative z-20 flex shrink-0 flex-col border-t border-white/[0.07] bg-[rgb(5_9_18/0.96)] lg:h-full lg:w-[min(420px,34vw)] lg:min-w-[340px] lg:overflow-y-auto lg:border-t-0 lg:border-l">
         {booted && <AccountSection />}
         <AnimatePresence mode="wait">
-          {booted && (selected ? <DetailPanel key={`d${selected.objectId}`} object={selected} /> : <SidePanel key="side" />)}
+          {booted &&
+            (selected ? (
+              <DetailPanel key={`d${selected.objectId}`} object={selected} />
+            ) : (
+              <SidePanel key="side" />
+            ))}
         </AnimatePresence>
       </aside>
       <div className="screen-scan" />

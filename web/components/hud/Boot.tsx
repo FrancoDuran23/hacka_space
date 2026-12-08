@@ -19,12 +19,22 @@ export function Boot() {
 
   const lines = useMemo(() => {
     const locked = computeStats(objects, Date.now()).totalLocked;
-    const chain = source === "fuji" ? "OK · FUJI C-CHAIN 43113" : source === "local" ? "OK · LOCAL NODE 31337" : "OFFLINE · DEMO DATASET";
+    const chain =
+      source === "fuji"
+        ? "OK · FUJI C-CHAIN 43113"
+        : source === "local"
+          ? "OK · LOCAL NODE 31337"
+          : "OFFLINE · DEMO DATASET";
     return [
       ["ORBITCLEAR OS 1.0 // DEORBIT DEPOSIT ESCROW", ""],
       ["INIT RENDER PIPELINE", renderer ?? "…"],
       ["CONNECTING TO AVALANCHE", chain],
-      ["SYNCING ORBITAL DATA", tle?.live ? `CELESTRAK GP · ${tle.live}/${tle.total} LIVE TLE` : `${objects.length} OBJECTS · SGP4`],
+      [
+        "SYNCING ORBITAL DATA",
+        tle?.live
+          ? `CELESTRAK GP · ${tle.live}/${tle.total} LIVE TLE`
+          : `${objects.length} OBJECTS · SGP4`,
+      ],
       ["LOADING DEPOSIT LEDGER", `${formatUSD(locked)} LOCKED`],
       ["ARGENTINA SPACE · SALTA UPLINK", "NOMINAL"],
     ] as const;
@@ -71,7 +81,9 @@ export function Boot() {
           onClick={() => app.set({ booted: true })}
         >
           <div className="w-[min(640px,88vw)]">
-            <div className="font-pixel mb-2 text-[30px] leading-none tracking-[0.12em] text-white">ORBITCLEAR</div>
+            <div className="font-pixel mb-2 text-[30px] leading-none tracking-[0.12em] text-white">
+              ORBITCLEAR
+            </div>
             <div className="mb-7 text-[12.5px] text-dim">Deorbit deposit escrow · starting up</div>
             <div className="mono space-y-[7px] text-[12px]">
               {lines.map(([a, b], i) => {
@@ -84,19 +96,31 @@ export function Boot() {
                 const typing = n < full.length;
                 const shown = full.slice(0, n);
                 return (
-                  <div key={i} className={i === 0 ? "mb-3 tracking-[0.2em] text-dim" : "tracking-[0.08em] text-ink"}>
+                  <div
+                    key={i}
+                    className={
+                      i === 0 ? "mb-3 tracking-[0.2em] text-dim" : "tracking-[0.08em] text-ink"
+                    }
+                  >
                     <span>{shown.slice(0, head.length)}</span>
-                    <span className={b.startsWith("OFFLINE") ? "text-warn" : "text-ok"}>{shown.slice(head.length)}</span>
+                    <span className={b.startsWith("OFFLINE") ? "text-warn" : "text-ok"}>
+                      {shown.slice(head.length)}
+                    </span>
                     {typing && <span className="text-cyan">▮</span>}
                   </div>
                 );
               })}
             </div>
             <div className="mt-8 h-px w-full bg-line">
-              <div className="h-px bg-cyan shadow-[0_0_10px_#38e8ff]" style={{ width: `${Math.min(100, (elapsed / total) * 100)}%` }} />
+              <div
+                className="h-px bg-cyan shadow-[0_0_10px_#38e8ff]"
+                style={{ width: `${Math.min(100, (elapsed / total) * 100)}%` }}
+              />
             </div>
             <div className="mt-3 flex justify-between text-[11.5px] text-faint">
-              <span>{elapsed >= total && !ready ? "Waiting for GPU…" : "Press any key to skip"}</span>
+              <span>
+                {elapsed >= total && !ready ? "Waiting for GPU…" : "Press any key to skip"}
+              </span>
               <span className="mono">{Math.min(100, Math.round((elapsed / total) * 100))}%</span>
             </div>
           </div>

@@ -56,9 +56,7 @@ export async function RegulatorView({ dash }: { dash: RegulatorDashboard }) {
     <>
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {regulator.agency}
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{regulator.agency}</h1>
           <Badge>Regulador</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -69,9 +67,7 @@ export async function RegulatorView({ dash }: { dash: RegulatorDashboard }) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Wallets verificadas</CardTitle>
-          <CardDescription>
-            Credencial del regulador en Avalanche Fuji.
-          </CardDescription>
+          <CardDescription>Credencial del regulador en Avalanche Fuji.</CardDescription>
           <CardAction>
             <Button asChild variant="outline" size="sm">
               <Link href="/operador">Gestionar wallets</Link>
@@ -82,20 +78,14 @@ export async function RegulatorView({ dash }: { dash: RegulatorDashboard }) {
           {wallets.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Todavía no vinculaste ninguna wallet.{" "}
-              <Link
-                href="/operador"
-                className="underline underline-offset-4"
-              >
+              <Link href="/operador" className="underline underline-offset-4">
                 Vincular una wallet
               </Link>
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {wallets.map((w) => (
-                <li
-                  key={w.address}
-                  className="flex min-w-0 items-baseline gap-2 text-sm"
-                >
+                <li key={w.address} className="flex min-w-0 items-baseline gap-2 text-sm">
                   <a
                     href={explorerAddressUrl(w.address)}
                     target="_blank"
@@ -120,8 +110,8 @@ export async function RegulatorView({ dash }: { dash: RegulatorDashboard }) {
         <CardHeader>
           <CardTitle className="text-base">Operadores</CardTitle>
           <CardDescription>
-            Adjudicá los códigos de operador que tu agencia supervisa. Los
-            escrows de esos operadores aparecen abajo.
+            Adjudicá los códigos de operador que tu agencia supervisa. Los escrows de esos
+            operadores aparecen abajo.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -131,8 +121,8 @@ export async function RegulatorView({ dash }: { dash: RegulatorDashboard }) {
 
       {dash.operators.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Todavía no supervisás ningún operador. Adjudicá un código en la sección
-          de arriba para ver sus escrows.
+          Todavía no supervisás ningún operador. Adjudicá un código en la sección de arriba para ver
+          sus escrows.
         </p>
       ) : (
         dash.operators.map((summary) => (
@@ -165,9 +155,7 @@ function OperatorSection({
   explorer: string;
 }) {
   const { operator, stats, objects } = summary;
-  const sorted = [...objects].sort(
-    (a, b) => Date.parse(a.deadline) - Date.parse(b.deadline),
-  );
+  const sorted = [...objects].sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
   const counts: Record<EscrowStatus, number> = {
     ACTIVE: stats.active,
     EXPIRING: stats.expiring,
@@ -181,18 +169,14 @@ function OperatorSection({
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <Badge variant="secondary">{operator}</Badge>
           <span className="text-sm font-normal text-muted-foreground">
-            {objects.length}{" "}
-            {objects.length === 1 ? "satélite" : "satélites"} ·{" "}
+            {objects.length} {objects.length === 1 ? "satélite" : "satélites"} ·{" "}
             {formatUSD(stats.totalLocked)} bloqueados
           </span>
         </h2>
         <span className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           {ORDER.map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: STATUS_COLOR[s] }}
-              />
+              <span className="size-2 rounded-full" style={{ backgroundColor: STATUS_COLOR[s] }} />
               {counts[s]} {STATUS_PLURAL[s]}
             </span>
           ))}
@@ -206,12 +190,7 @@ function OperatorSection({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {sorted.map((o) => (
-            <ObjectCard
-              key={o.objectId}
-              o={o}
-              now={now}
-              explorer={explorer}
-            />
+            <ObjectCard key={o.objectId} o={o} now={now} explorer={explorer} />
           ))}
         </div>
       )}

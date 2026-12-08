@@ -15,20 +15,24 @@ Mercado descentralizado de tráfico orbital y limpieza de basura espacial (Space
 Un protocolo de coordinación y pagos automáticos en el espacio con dos funciones:
 
 ### Mercado de "slots" y derechos de paso (peaje espacial)
+
 - Cuando los radares detectan riesgo de colisión entre satélites de distintas empresas, se abre una negociación rápida.
 - El operador que quiere mantener su ruta ofrece una recompensa en USDC al otro satélite para que haga la maniobra evasiva.
 - Apenas los radares confirman que el satélite se movió y el peligro pasó, el pago se libera automáticamente.
 
 ### Bounties de basura espacial (grúa espacial)
+
 - Agencias espaciales, aseguradoras o empresas bloquean USDC en un escrow asignado a un objeto de basura peligroso (ej. un cohete viejo).
 - Cualquier empresa de limpieza orbital que capture ese objeto y lo empuje a la atmósfera para desintegrarlo cobra la recompensa al instante, sin licitaciones ni burocracia.
 
 ## 3. Tecnología de los sponsors
 
 ### Oracle: los ojos y la memoria del sistema
+
 Los datos orbitales y de radar pesan gigabytes y requieren cálculos físicos que no entran en una blockchain. Usamos Oracle Cloud / Database para guardar trayectorias (TLE reales de satélites y basura), simular el radar y verificar matemáticamente si un satélite cambió de órbita. Actúa como el oráculo que audita la evidencia física y le avisa a la blockchain que el trabajo se cumplió.
 
 ### Avalanche: la caja fuerte y el motor financiero
+
 Smart contracts en Avalanche Fuji (testnet) con USDC como moneda de pago. Cuando dos satélites se acercan a 27.000 km/h las decisiones se toman en minutos u horas: la finalidad menor a 1 segundo y las comisiones mínimas de Avalanche permiten cerrar acuerdos y liquidar pagos en tiempo real entre competidores que no confían entre sí.
 
 ## Skills del equipo
